@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>openmovie | فیلم و سریال</title>
+  <meta name="description" content="openmovie؛ مرجع تماشا و کشف فیلم‌ها و سریال‌ها به زبان فارسی. جستجو، فیلتر ژانر و ساخت لیست شخصی." />
+  <meta name="theme-color" content="#0a0908" />
+  <link rel="canonical" href="https://openmovie.example/" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/icon.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="openmovie" />
+  <meta property="og:locale" content="fa_IR" />
+  <meta property="og:title" content="openmovie | فیلم و سریال" />
+  <meta property="og:description" content="کشف و تماشای فیلم و سریال؛ فارسی و راست‌به‌چپ." />
+  <meta property="og:url" content="https://openmovie.example/" />
+  <meta property="og:image" content="https://openmovie.example/assets/icon.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="openmovie | فیلم و سریال" />
+  <meta name="twitter:description" content="کشف و تماشای فیلم و سریال؛ فارسی و راست‌به‌چپ." />
+  <meta name="twitter:image" content="https://openmovie.example/assets/icon.svg" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "openmovie",
+      "inLanguage": "fa-IR",
+      "url": "https://openmovie.example/",
+      "description": "کشف و تماشای فیلم و سریال",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://openmovie.example/#/browse?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJPcGVuTW92aWUiPgogIDxkZWZzPgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJvbUJ1YmJsZSIgY3g9IjM2JSIgY3k9IjI2JSIgcj0iODUlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmY3YTQ1IiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjAuMzUiIHN0b3AtY29sb3I9IiNmZjM0MTgiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC43MiIgc3RvcC1jb2xvcj0iI2UwMDcwMCIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOGYwMjAwIiAvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ib21HbG9zcyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmZmZmYiIHN0b3Atb3BhY2l0eT0iLjkiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC41IiBzdG9wLWNvbG9yPSIjZmZmZmZmIiBzdG9wLW9wYWNpdHk9Ii4xMiIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZmZmZmIiBzdG9wLW9wYWNpdHk9IjAiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJvbVBsYXkiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmZmZmIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjAuNTUiIHN0b3AtY29sb3I9IiNmNGY2ZmIiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Q2ZGJlNyIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9Im9tUmltIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZDljOSIgc3RvcC1vcGFjaXR5PSIuODUiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC40NSIgc3RvcC1jb2xvcj0iI2ZmOGE2YSIgc3RvcC1vcGFjaXR5PSIuMiIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNWEwMDAwIiBzdG9wLW9wYWNpdHk9Ii4zNSIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8Y2xpcFBhdGggaWQ9Im9tQ2xpcCI+CiAgICAgIDxjaXJjbGUgY3g9IjQ4IiBjeT0iNDQiIHI9IjM4IiAvPgogICAgPC9jbGlwUGF0aD4KICAgIDxmaWx0ZXIgaWQ9Im9tU2hhZG93IiB4PSItMzUlIiB5PSItMzUlIiB3aWR0aD0iMTcwJSIgaGVpZ2h0PSIxNzAlIj4KICAgICAgPGZlRHJvcFNoYWRvdyBkeD0iMCIgZHk9IjMiIHN0ZERldmlhdGlvbj0iMy4yIiBmbG9vZC1jb2xvcj0iIzNiMDAwMCIgZmxvb2Qtb3BhY2l0eT0iLjQ1IiAvPgogICAgPC9maWx0ZXI+CiAgICA8ZmlsdGVyIGlkPSJvbVBsYXlTaGFkb3ciIHg9Ii00MCUiIHk9Ii00MCUiIHdpZHRoPSIxODAlIiBoZWlnaHQ9IjE4MCUiPgogICAgICA8ZmVEcm9wU2hhZG93IGR4PSIwIiBkeT0iMS42IiBzdGREZXZpYXRpb249IjEuNiIgZmxvb2QtY29sb3I9IiM1YzA0MDAiIGZsb29kLW9wYWNpdHk9Ii40NSIgLz4KICAgIDwvZmlsdGVyPgogIDwvZGVmcz4KCiAgPCEtLSDYr9mFINit2KjYp9ioINm+2LTYqiDYr9in24zYsdmHIC0tPgogIDxwYXRoIGQ9Ik0zMSA2NSBDMzAgNzYgMjYgODYgMjIgOTEgQzMyIDg3IDQyIDgzIDUzIDgxIFoiIGZpbGw9IiNjNDA2MDAiIC8+CgogIDwhLS0g2K3YqNin2Kgg2KfYtdmE24wgLS0+CiAgPGNpcmNsZSBjeD0iNDgiIGN5PSI0NCIgcj0iMzgiIGZpbGw9InVybCgjb21CdWJibGUpIiBmaWx0ZXI9InVybCgjb21TaGFkb3cpIiAvPgoKICA8ZyBjbGlwLXBhdGg9InVybCgjb21DbGlwKSI+CiAgICA8IS0tINio2LHYp9mC24wg2KjYp9mE2KcgLS0+CiAgICA8ZWxsaXBzZSBjeD0iNDAiIGN5PSIxOSIgcng9IjM2IiByeT0iMjEiIGZpbGw9InVybCgjb21HbG9zcykiIG9wYWNpdHk9Ii42MiIgLz4KICAgIDwhLS0g2LPYp9uM2YfZlCDZvtin24zbjNmGIC0tPgogICAgPGVsbGlwc2UgY3g9IjQ4IiBjeT0iODIiIHJ4PSI0NCIgcnk9IjIyIiBmaWxsPSIjNmQwMTAwIiBvcGFjaXR5PSIuNCIgLz4KICAgIDwhLS0g2KjYsdmCINmG2YLYt9mH4oCM2KfbjCAtLT4KICAgIDxlbGxpcHNlIGN4PSIyOSIgY3k9IjI2IiByeD0iOS41IiByeT0iNS41IiBmaWxsPSIjZmZmZmZmIiBvcGFjaXR5PSIuMzUiIHRyYW5zZm9ybT0icm90YXRlKC0yOCAyOSAyNikiIC8+CiAgICA8ZWxsaXBzZSBjeD0iNjYiIGN5PSIyNCIgcng9IjQiIHJ5PSIyLjIiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9Ii4yMiIgdHJhbnNmb3JtPSJyb3RhdGUoMzAgNjYgMjQpIiAvPgogIDwvZz4KCiAgPCEtLSDZhNio2YfZlCDYsdmI2LTZhiAtLT4KICA8Y2lyY2xlIGN4PSI0OCIgY3k9IjQ0IiByPSIzNy4yIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjb21SaW0pIiBzdHJva2Utd2lkdGg9IjEuNiIgLz4KCiAgPCEtLSDZhdir2YTYqyDZvtiu2LQgLS0+CiAgPGcgZmlsdGVyPSJ1cmwoI29tUGxheVNoYWRvdykiPgogICAgPHBhdGgKICAgICAgZD0iTTQyIDMxLjUgTDY5IDQ0IEw0MiA1Ni41IFoiCiAgICAgIGZpbGw9InVybCgjb21QbGF5KSIKICAgICAgc3Ryb2tlPSJ1cmwoI29tUGxheSkiCiAgICAgIHN0cm9rZS13aWR0aD0iNSIKICAgICAgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIKICAgIC8+CiAgICA8cGF0aAogICAgICBkPSJNNDIgMzEuNSBMNjkgNDQgTDQyIDU2LjUgWiIKICAgICAgZmlsbD0ibm9uZSIKICAgICAgc3Ryb2tlPSIjOGEwYjAwIgogICAgICBzdHJva2Utd2lkdGg9IjEiCiAgICAgIHN0cm9rZS1saW5lam9pbj0icm91bmQiCiAgICAgIG9wYWNpdHk9Ii4zNSIKICAgIC8+CiAgPC9nPgo8L3N2Zz4K" />
+  <link rel="stylesheet" href="assets/styles.css?v=27" />
+  <link rel="stylesheet" href="assets/clay.css?v=40" />
+  <script>
+    try {
+      var savedTheme = localStorage.getItem('openmovie:theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.dataset.theme = savedTheme;
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <svg class="brand-sprite" aria-hidden="true" focusable="false">
+        <symbol id="brandMark" viewBox="0 0 96 96">
+      <defs>
+        <radialGradient id="omBubble" cx="36%" cy="26%" r="85%">
+          <stop offset="0" stop-color="#ff7a45" />
+          <stop offset="0.35" stop-color="#ff3418" />
+          <stop offset="0.72" stop-color="#e00700" />
+          <stop offset="1" stop-color="#8f0200" />
+        </radialGradient>
+        <linearGradient id="omGloss" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff" stop-opacity=".9" />
+          <stop offset="0.5" stop-color="#ffffff" stop-opacity=".12" />
+          <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="omPlay" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff" />
+          <stop offset="0.55" stop-color="#f4f6fb" />
+          <stop offset="1" stop-color="#d6dbe7" />
+        </linearGradient>
+        <linearGradient id="omRim" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffd9c9" stop-opacity=".85" />
+          <stop offset="0.45" stop-color="#ff8a6a" stop-opacity=".2" />
+          <stop offset="1" stop-color="#5a0000" stop-opacity=".35" />
+        </linearGradient>
+        <clipPath id="omClip">
+          <circle cx="48" cy="44" r="38" />
+        </clipPath>
+        <filter id="omShadow" x="-35%" y="-35%" width="170%" height="170%">
+          <feDropShadow dx="0" dy="3" stdDeviation="3.2" flood-color="#3b0000" flood-opacity=".45" />
+        </filter>
+        <filter id="omPlayShadow" x="-40%" y="-40%" width="180%" height="180%">
+          <feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-color="#5c0400" flood-opacity=".45" />
+        </filter>
+      </defs>
+      <path d="M31 65 C30 76 26 86 22 91 C32 87 42 83 53 81 Z" fill="#c40600" />
+      <circle cx="48" cy="44" r="38" fill="url(#omBubble)" filter="url(#omShadow)" />
+      <g clip-path="url(#omClip)">
+        <ellipse cx="40" cy="19" rx="36" ry="21" fill="url(#omGloss)" opacity=".62" />
+        <ellipse cx="48" cy="82" rx="44" ry="22" fill="#6d0100" opacity=".4" />
+        <ellipse cx="29" cy="26" rx="9.5" ry="5.5" fill="#ffffff" opacity=".35" transform="rotate(-28 29 26)" />
+        <ellipse cx="66" cy="24" rx="4" ry="2.2" fill="#ffffff" opacity=".22" transform="rotate(30 66 24)" />
+      </g>
+      <circle cx="48" cy="44" r="37.2" fill="none" stroke="url(#omRim)" stroke-width="1.6" />
+      <g filter="url(#omPlayShadow)">
+        <path d="M42 31.5 L69 44 L42 56.5 Z" fill="url(#omPlay)" stroke="url(#omPlay)" stroke-width="5" stroke-linejoin="round" />
+        <path d="M42 31.5 L69 44 L42 56.5 Z" fill="none" stroke="#8a0b00" stroke-width="1" stroke-linejoin="round" opacity=".35" />
+      </g>
+    </symbol>
+  </svg>
+
+  <div class="scene" aria-hidden="true">
+    <div class="scene__photo"></div>
+    <div class="scene__sky"></div>
+    <div class="scene__wall scene__wall--left"></div>
+    <div class="scene__wall scene__wall--right"></div>
+
+    <span class="scene__window scene__window--l1"></span>
+    <span class="scene__window scene__window--l2"></span>
+    <span class="scene__window scene__window--l3"></span>
+    <span class="scene__window scene__window--r1"></span>
+    <span class="scene__window scene__window--r2"></span>
+    <span class="scene__window scene__window--r3"></span>
+    <span class="scene__door"></span>
+    <span class="scene__pipe"></span>
+
+    <div class="scene__ground"></div>
+    <div class="scene__glow"></div>
+    <div class="scene__lampwash"></div>
+    <div class="scene__shaft"></div>
+    <canvas class="scene__fog"></canvas>
+
+    <div class="scene__lampglow"></div>
+    <div class="scene__lampcore"></div>
+
+    <div class="scene__vignette"></div>
+  </div>
+
+  <a class="skip-link" href="#view">پرش به محتوای اصلی</a>
+
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <a class="brand" href="#/" aria-label="openmovie، صفحه اصلی">
+        <svg class="brand__logo" viewBox="0 0 96 96" aria-hidden="true"><use href="#brandMark"></use></svg>
+        <span class="brand__text"><span class="brand__word"><span class="brand__open">Open</span><span class="brand__movie">Movie</span></span><small>فیلم و سریال</small></span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="ناوبری اصلی">
+        <a class="nav__link" href="#/" data-nav="home">خانه</a>
+        <a class="nav__link" href="#/browse?type=movie" data-nav="movies">فیلم‌ها</a>
+        <a class="nav__link" href="#/browse?type=series" data-nav="series">سریال‌ها</a>
+        <a class="nav__link" href="#/favorites" data-nav="favorites">
+          لیست من
+          <span class="nav__badge" id="fav-count" hidden>۰</span>
+        </a>
+      </nav>
+
+      <div class="header__actions">
+        <form class="search" id="search-form" role="search" autocomplete="off">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M16.5 16.5 21 21"></path>
+          </svg>
+          <input id="search-input" type="search" placeholder="جستجوی فیلم، سریال…" aria-label="جستجو در سایت" />
+          <kbd class="search__kbd" aria-hidden="true">/</kbd>
+          <div class="suggest" id="suggest" hidden></div>
+        </form>
+
+        <a class="account-btn" id="account-btn" href="#/login" aria-label="ورود به حساب">
+          <span class="account-btn__avatar" id="account-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="8.5" r="3.7"></circle>
+              <path d="M4.5 20c.9-3.6 3.8-5.4 7.5-5.4s6.6 1.8 7.5 5.4"></path>
+            </svg>
+          </span>
+          <span class="account-btn__text" id="account-text">ورود</span>
+        </a>
+
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="تغییر حالت روشن و تاریک">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2"></circle>
+            <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"></path>
+          </svg>
+        </button>
+
+        <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="باز کردن منو" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="view" class="view" tabindex="-1"></main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <a class="brand" href="#/">
+            <svg class="brand__logo" viewBox="0 0 96 96" aria-hidden="true"><use href="#brandMark"></use></svg>
+            <span class="brand__text"><span class="brand__word"><span class="brand__open">Open</span><span class="brand__movie">Movie</span></span><small>فیلم و سریال</small></span>
+          </a>
+          <p class="footer__about">openmovie کاتالوگی فارسی برای کشف فیلم و سریال است؛ عنوان، پوستر، بازیگران و اطلاعات فنی، همراه با لیست تماشای شخصی.</p>
+        </div>
+
+        <div>
+          <h4>دسترسی سریع</h4>
+          <a href="#/">صفحه اصلی</a>
+          <a href="#/browse?type=movie">همه فیلم‌ها</a>
+          <a href="#/browse?type=series">همه سریال‌ها</a>
+          <a href="#/favorites">لیست تماشای من</a>
+        </div>
+
+        <div>
+          <h4>ژانرهای محبوب</h4>
+          <a href="#/browse?genre=%D8%AF%D8%B1%D8%A7%D9%85">درام</a>
+          <a href="#/browse?genre=%D8%B9%D9%84%D9%85%DB%8C-%D8%AA%D8%AE%DB%8C%D9%84%DB%8C">علمی-تخیلی</a>
+          <a href="#/browse?genre=%D8%AC%D9%86%D8%A7%DB%8C%DB%8C">جنایی</a>
+          <a href="#/browse?genre=%D8%A7%DA%A9%D8%B4%D9%86">اکشن</a>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <span>© <span id="footer-year">۱۴۰۵</span> openmovie — ساخته‌شده برای علاقه‌مندان سینما.</span>
+        <span class="footer__legal">
+          <a href="/terms">قوانین</a>
+          <a href="/privacy">حریم خصوصی</a>
+          <a href="/contact">تماس</a>
+        </span>
+        <span>openmovie فایل ویدیویی روی سرور خود میزبانی نمی‌کند؛ لینک‌ها به میزبان‌های شخص ثالث اشاره می‌کنند.</span>
+        <span class="footer__credit">این محصول از API TMDB استفاده می‌کند اما توسط TMDB تأیید یا گواهی نشده است.</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal" id="link-modal" role="dialog" aria-modal="true" aria-labelledby="link-modal-title" hidden>
+    <div class="modal__panel link-modal">
+      <button class="modal__close" id="link-modal-close" type="button" aria-label="بستن">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"></path>
+        </svg>
+      </button>
+
+      <div class="link-modal__head">
+        <h3 id="link-modal-title">افزودن لینک</h3>
+        <p data-link-sub></p>
+      </div>
+
+      <div class="link-modal__season" data-link-season-wrap hidden>
+        <label class="field">
+          <span class="field__label">فصل</span>
+          <input class="field__input" type="number" min="1" step="1" value="1" data-link-season dir="ltr" />
+        </label>
+      </div>
+
+      <label class="field">
+        <span class="field__label">لینک‌ها — هر خط یک قسمت یا یک کیفیت</span>
+        <textarea class="field__input" rows="6" dir="ltr" data-link-input placeholder="https://cdn.example.com/s01e01.m3u8"></textarea>
+        <span class="field__hint">
+          سریال: خط اول = قسمت ۱، خط دوم = قسمت ۲ و… — فیلم: هر خط یک کیفیت، مثلاً
+          <code>1080p | https://…</code><br />
+          اگر قبل از لینک شماره یا نام قسمت باشد هم مشکلی نیست، فقط لینک درست را داخل خط بگذار.
+        </span>
+      </label>
+
+      <div class="link-modal__paste">
+        <button class="btn btn--soft btn--sm" type="button" data-link-paste>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3.5" width="8" height="3.5" rx="1.2"></rect><path d="M8 5.2H6.5A1.5 1.5 0 005 6.7v12.8A1.5 1.5 0 006.5 21h11a1.5 1.5 0 001.5-1.5V6.7a1.5 1.5 0 00-1.5-1.5H16"></path><path d="M9 11h6M9 15h4"></path></svg>
+          چسباندن از کلیپ‌بورد
+        </button>
+        <span class="link-modal__paste-msg" data-link-paste-msg></span>
+      </div>
+
+      <div class="link-modal__actions">
+        <button class="btn btn--primary" type="button" data-link-save>ذخیره و انتشار</button>
+        <button class="btn btn--ghost" type="button" data-link-cancel>انصراف</button>
+      </div>
+      <p class="link-modal__msg" data-link-msg></p>
+    </div>
+  </div>
+
+  <div class="modal" id="trailer-modal" role="dialog" aria-modal="true" aria-labelledby="trailer-title" hidden>
+    <div class="modal__panel">
+      <button class="modal__close" id="modal-close" type="button" aria-label="بستن پنجره">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"></path>
+        </svg>
+      </button>
+      <div class="modal__screen" id="modal-screen">
+        <span class="modal__play" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 6.5v11l9-5.5z"></path></svg>
+        </span>
+        <p class="modal__note" id="modal-note">پخش‌کننده نمایشی</p>
+      </div>
+      <div class="modal__body">
+        <h3 id="trailer-title">تریلر</h3>
+        <p id="modal-desc">این یک نسخه نمایشی است؛ ویدیویی برای پخش وجود ندارد. ولی بقیه سایت کاملاً کار می‌کند!</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">برای استفاده از openmovie باید جاوااسکریپت را در مرورگر فعال کنید.</div>
+  </noscript>
+
+  <script src="assets/data.js?v=10"></script>
+  <script src="assets/config.js?v=10"></script>
+  <script src="assets/api.js?v=15"></script>
+  <script src="assets/atmosphere.js?v=20"></script>
+  <script src="assets/app.js?v=49"></script>
+</body>
+</html>

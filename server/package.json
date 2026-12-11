@@ -1,0 +1,26 @@
+{
+  "name": "openmovie-server",
+  "version": "0.4.0",
+  "private": true,
+  "description": "بک‌اند openmovie — Express + SQLite",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "node --watch src/app.js",
+    "seed": "node src/seed.js",
+    "test:api": "node scripts/smoke.mjs",
+    "create:admin": "node scripts/create-admin.js",
+    "import:bulk": "node scripts/import-bulk.js",
+    "import:discover": "node scripts/import-discover.js",
+    "enrich": "node scripts/enrich-details.js",
+    "import:links": "node scripts/import-links.js",
+    "dedupe": "node scripts/dedupe-tmdb.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1"
+  }
+}

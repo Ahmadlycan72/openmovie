@@ -1,0 +1,10 @@
+node_modules/
+**/node_modules/
+server/.env
+server/data/*.db
+server/data/*.db-shm
+server/data/*.db-wal
+server/data/posters/
+.git/
+*.log
+deploy/*.zip

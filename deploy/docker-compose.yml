@@ -1,0 +1,33 @@
+services:
+  openmovie:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: openmovie:latest
+    container_name: openmovie
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    env_file:
+      - ../server/.env
+    environment:
+      NODE_ENV: production
+      SERVE_STATIC: "true"
+      # اگر پشت Nginx با HTTPS هستید:
+      COOKIE_SECURE: "true"
+      # برای دموی مشتری:
+      # DEMO_MODE: "true"
+    volumes:
+      - openmovie-data:/app/server/data
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:4000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  openmovie-data:
