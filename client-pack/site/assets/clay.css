@@ -1,0 +1,1295 @@
+/* ============================================================
+   openmovie — Claymation theme (handmade plasticine / stop-motion)
+   Loaded after styles.css. Remove the <link> to revert.
+   ============================================================ */
+
+/* Self-hosted Vazirmatn (no external font CDN needed) */
+@font-face {
+  font-family: "Vazirmatn Local";
+  src: url("fonts/Vazirmatn-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn Local";
+  src: url("fonts/Vazirmatn-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn Local";
+  src: url("fonts/Vazirmatn-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn Local";
+  src: url("fonts/Vazirmatn-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn Local";
+  src: url("fonts/Vazirmatn-Black.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+body,
+button,
+input,
+select,
+textarea,
+.btn {
+  font-family: "Vazirmatn Local", "Vazirmatn", Tahoma, "Segoe UI", system-ui, sans-serif;
+}
+
+/* ---------- palette: warm clay + charcoal room ---------- */
+
+:root {
+  --bg: #23262b;
+  --bg-soft: #282c32;
+  --surface: #2f343b;
+  --surface-2: #363c44;
+  --surface-3: #414852;
+  --text: #f3eadf;
+  --muted: #cbbfb2;
+  --muted-2: #a99d90;
+
+  --accent: #d9784f;      /* terracotta */
+  --accent-2: #e0a84e;    /* mustard */
+  --accent-soft: rgba(217, 120, 79, 0.18);
+  --leaf: #7d8f5a;        /* plant green */
+  --pot: #3b4a86;         /* pot blue */
+
+  --border: transparent;
+  --border-strong: rgba(243, 234, 223, 0.14);
+  --header-bg: rgba(35, 38, 43, 0.92);
+  --shadow: 0 22px 38px -22px rgba(0, 0, 0, 0.85);
+
+  --radius: 22px;
+  --radius-lg: 32px;
+
+  /* matte, hand-pressed clay */
+  --clay-shadow: 0 18px 32px -18px rgba(0, 0, 0, 0.8),
+    inset 0 2px 0 rgba(255, 245, 232, 0.07),
+    inset 0 -6px 14px rgba(0, 0, 0, 0.3);
+  --clay-shadow-lg: 0 30px 54px -26px rgba(0, 0, 0, 0.9),
+    inset 0 2px 0 rgba(255, 245, 232, 0.08),
+    inset 0 -8px 20px rgba(0, 0, 0, 0.34);
+  --clay-in: inset 4px 5px 12px rgba(0, 0, 0, 0.5),
+    inset -3px -3px 8px rgba(255, 245, 232, 0.045);
+}
+
+[data-theme="light"] {
+  --bg: #e6ddcd;
+  --bg-soft: #efe7d9;
+  --surface: #f4ecdf;
+  --surface-2: #eae0d0;
+  --surface-3: #ddd1bd;
+  --text: #2c2a27;
+  --muted: #5f584e;
+  --muted-2: #857b6d;
+  --accent: #c4643c;
+  --accent-2: #b9822f;
+  --accent-soft: rgba(196, 100, 60, 0.14);
+  --header-bg: rgba(230, 221, 205, 0.94);
+  --shadow: 0 22px 38px -24px rgba(72, 58, 40, 0.45);
+  --clay-shadow: 0 16px 28px -16px rgba(72, 58, 40, 0.5),
+    inset 0 2px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -6px 14px rgba(120, 98, 70, 0.16);
+  --clay-shadow-lg: 0 26px 48px -22px rgba(72, 58, 40, 0.55),
+    inset 0 2px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -8px 18px rgba(120, 98, 70, 0.18);
+  --clay-in: inset 4px 5px 12px rgba(120, 98, 70, 0.22),
+    inset -3px -3px 8px rgba(255, 255, 255, 0.8);
+}
+
+/* ---------- room & clay grain ---------- */
+
+body {
+  background: var(--bg);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -10%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 34% at 82% 4%, rgba(217, 120, 79, 0.16), transparent 70%),
+    radial-gradient(34% 30% at 8% 12%, rgba(59, 74, 134, 0.18), transparent 70%),
+    radial-gradient(44% 38% at 50% 104%, rgba(125, 143, 90, 0.14), transparent 72%);
+  filter: blur(26px);
+}
+
+/* fine grain, like fingerprints on clay */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  opacity: 0.055;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+[data-theme="light"] body::after {
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+}
+
+/* ---------- header: clay bar ---------- */
+
+.header {
+  background: transparent;
+  border-bottom: 0;
+}
+
+.header__inner {
+  margin-top: 14px;
+  padding: 10px 18px;
+  border-radius: 26px 30px 24px 32px;
+  background: var(--header-bg);
+  border: 0;
+  box-shadow: var(--clay-shadow);
+  backdrop-filter: none;
+}
+
+.search {
+  border-radius: 18px 22px 16px 20px;
+  background: var(--surface);
+  border: 0;
+  box-shadow: var(--clay-in);
+}
+
+.suggest {
+  border-radius: 22px 26px 20px 24px;
+  background: var(--surface);
+  box-shadow: var(--clay-shadow-lg);
+  overflow: hidden;
+}
+
+.suggest__item {
+  border-radius: 14px 18px 14px 16px;
+}
+
+/* ---------- buttons: pressed clay pieces ---------- */
+
+.btn,
+.icon-btn,
+.menu-btn,
+.row__nav,
+.hero__arrow {
+  border-radius: 20px 24px 18px 22px;
+  border: 0;
+  background: var(--surface-2);
+  box-shadow: var(--clay-shadow);
+  transition: transform 0.35s steps(4, end), box-shadow 0.35s steps(4, end),
+    background 0.35s steps(4, end);
+}
+
+.btn:active,
+.icon-btn:active,
+.menu-btn:active,
+.row__nav:active,
+.hero__arrow:active {
+  transform: translateY(4px) scale(0.97);
+  box-shadow: var(--clay-in);
+}
+
+.btn--primary {
+  background: var(--accent);
+  color: #2a1510;
+  font-weight: 900;
+  box-shadow: 0 16px 28px -16px rgba(217, 120, 79, 0.75),
+    inset 0 2px 0 rgba(255, 235, 220, 0.4),
+    inset 0 -7px 16px rgba(120, 50, 25, 0.35);
+}
+
+.btn--primary:hover {
+  transform: translateY(-3px) rotate(-0.6deg);
+}
+
+.pill {
+  border-radius: 14px 18px 13px 17px;
+  border: 0;
+  background: var(--surface-3);
+  box-shadow: inset 0 2px 0 rgba(255, 245, 232, 0.08),
+    0 8px 16px -10px rgba(0, 0, 0, 0.6);
+}
+
+.pill--live {
+  background: var(--accent);
+  color: #2a1510;
+}
+
+/* ---------- hero ---------- */
+
+.hero,
+.hero__slide {
+  border-radius: 38px 44px 36px 42px;
+}
+
+.hero {
+  border: 0;
+  box-shadow: var(--clay-shadow-lg);
+  overflow: hidden;
+}
+
+.hero__poster {
+  border-radius: 26px 30px 24px 28px;
+  box-shadow: 0 24px 40px -18px rgba(0, 0, 0, 0.9),
+    inset 0 2px 0 rgba(255, 245, 232, 0.08);
+  animation: clay-boil 1.8s steps(3, end) infinite;
+}
+
+@keyframes clay-boil {
+  0%,
+  100% {
+    transform: rotate(-1deg) translate(0, 0);
+  }
+  33% {
+    transform: rotate(0.4deg) translate(1px, -3px);
+  }
+  66% {
+    transform: rotate(-1.8deg) translate(-1px, 2px);
+  }
+}
+
+.hero__dot.is-active {
+  transform: none;
+  box-shadow: none;
+}
+
+.hero__dot.is-active::before {
+  box-shadow: 0 0 14px rgba(217, 120, 79, 0.55);
+}
+
+/* ---------- clay cards ---------- */
+
+.card,
+.poster,
+.topitem,
+.genre-tile,
+.cta,
+.section__head {
+  border-radius: 28px 32px 26px 30px;
+}
+
+.card,
+.poster,
+.genre-tile,
+.cta {
+  background: var(--surface);
+  border: 0;
+  box-shadow: var(--clay-shadow);
+  transition: transform 0.45s steps(4, end), box-shadow 0.45s steps(4, end);
+}
+
+.card:hover,
+.poster:hover,
+.genre-tile:hover {
+  transform: translateY(-9px) rotate(-0.8deg);
+  box-shadow: var(--clay-shadow-lg);
+}
+
+.card:active,
+.poster:active {
+  transform: translateY(-2px) scale(0.99);
+}
+
+.card__media {
+  border-radius: 22px 26px 20px 24px;
+  overflow: hidden;
+}
+
+/* matte film over the illustration so it reads as painted clay */
+.card__media::after,
+.poster__scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23m)'/%3E%3C/svg%3E");
+}
+
+.card__fav,
+.card__dl {
+  border-radius: 16px 20px 15px 18px;
+  background: var(--surface-2);
+  box-shadow: var(--clay-shadow);
+  border: 0;
+}
+
+.card__play span {
+  border-radius: 18px 22px 17px 20px;
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: var(--clay-shadow);
+  border: 0;
+}
+
+.topitem {
+  padding: 12px;
+  background: var(--surface);
+  box-shadow: var(--clay-shadow);
+  border: 0;
+}
+
+.topitem__thumb {
+  border-radius: 18px 22px 17px 20px;
+  overflow: hidden;
+}
+
+.topitem__rank {
+  border-radius: 13px 17px 12px 16px;
+  background: var(--accent);
+  color: #2a1510;
+  box-shadow: inset 0 2px 0 rgba(255, 235, 220, 0.35),
+    0 10px 18px -10px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- section slabs ---------- */
+
+.section__head {
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 0;
+  box-shadow: var(--clay-shadow);
+}
+
+.section__link {
+  border-radius: 14px 18px 13px 17px;
+  padding: 6px 14px;
+  background: var(--surface-3);
+  box-shadow: inset 0 2px 0 rgba(255, 245, 232, 0.07),
+    0 8px 16px -10px rgba(0, 0, 0, 0.55);
+  transition: transform 0.3s steps(3, end);
+}
+
+.section__link:hover {
+  transform: translateY(-2px) rotate(-0.8deg);
+}
+
+/* ---------- forms ---------- */
+
+input,
+select,
+textarea {
+  border-radius: 16px 20px 15px 18px;
+  background: var(--surface);
+  border: 0;
+  box-shadow: var(--clay-in);
+  color: var(--text);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  box-shadow: var(--clay-in), 0 0 0 3px var(--accent-soft);
+}
+
+/* ---------- legibility: small text, numbers & scrims ---------- */
+
+.card__meta,
+.topitem__meta,
+.section__sub,
+.hero__meta,
+.results-count,
+.hero__rating {
+  font-variant-numeric: tabular-nums;
+}
+
+.card__meta {
+  font-size: 0.79rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.topitem__meta {
+  font-size: 0.79rem;
+  color: var(--muted);
+}
+
+.section__sub {
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.hero__meta {
+  font-size: 0.87rem;
+  color: rgba(243, 234, 223, 0.9);
+}
+
+.poster__bottom {
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.88);
+  border-top-color: rgba(255, 255, 255, 0.24);
+}
+
+.poster__original {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* genre tiles: dark scrim keeps white text readable on light artwork */
+.genre-tile {
+  filter: saturate(0.32) sepia(0.18) contrast(0.95);
+  background:
+    linear-gradient(to top, rgba(18, 16, 14, 0.92) 0%, rgba(18, 16, 14, 0.4) 48%, rgba(18, 16, 14, 0.04) 74%),
+    radial-gradient(120% 120% at 85% 0%, var(--g1), transparent 72%),
+    linear-gradient(150deg, var(--g1), var(--g2));
+}
+
+.genre-tile strong {
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+
+.genre-tile small {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+/* ---------- stop-motion scroll entrance ---------- */
+
+@supports (animation-timeline: view()) {
+  .section {
+    animation: clay-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 26%;
+  }
+}
+
+@keyframes clay-rise {
+  from {
+    opacity: 0;
+    transform: translateY(30px) rotate(-0.7deg) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0) scale(1);
+  }
+}
+
+/* ---------- auth / profile / admin (clay pages) ---------- */
+
+.auth-page {
+  padding-block: 34px 56px;
+}
+
+.auth-card {
+  background: var(--surface);
+  border: 0;
+  border-radius: 30px 38px 28px 34px;
+  box-shadow: var(--clay-shadow-lg);
+}
+
+.auth-card__logo {
+  border-radius: 20px 24px 18px 22px;
+  background: var(--accent);
+  color: #2a1510;
+  box-shadow: 0 14px 26px -14px rgba(217, 120, 79, 0.85),
+    inset 0 2px 0 rgba(255, 235, 220, 0.45);
+}
+
+.auth-card__head p {
+  color: var(--muted);
+}
+
+.auth-form .field__input {
+  background: var(--surface-2);
+  border: 0;
+  border-radius: 16px 21px 15px 19px;
+  box-shadow: var(--clay-in);
+}
+
+.auth-form .field__input:focus {
+  box-shadow: var(--clay-in), 0 0 0 3px var(--accent-soft);
+}
+
+.auth-form__error {
+  background: rgba(217, 120, 79, 0.16);
+  color: #ffbfa6;
+  border: 0;
+  border-radius: 14px 18px 13px 17px;
+  box-shadow: inset 0 0 0 1px rgba(217, 120, 79, 0.35);
+}
+
+.auth-note {
+  background: var(--surface-2);
+  border: 0;
+  border-radius: 16px 20px 15px 19px;
+  box-shadow: var(--clay-in);
+  color: var(--muted);
+}
+
+.auth-note code {
+  background: var(--surface-3);
+  border-radius: 7px;
+  padding: 1px 6px;
+}
+
+.auth-switch a,
+.auth-side a {
+  color: var(--accent-2);
+  font-weight: 700;
+}
+
+.auth-side {
+  background: var(--surface);
+  border: 0;
+  border-radius: 26px 32px 24px 30px;
+  box-shadow: var(--clay-shadow);
+}
+
+.auth-done {
+  background: var(--surface);
+  border: 0;
+  border-radius: 28px 34px 26px 32px;
+  box-shadow: var(--clay-shadow-lg);
+}
+
+.auth-done__actions .btn {
+  min-width: 140px;
+}
+
+/* profile */
+
+.profile-page {
+  padding-block: 28px 56px;
+}
+
+.profile-head {
+  background: var(--surface);
+  border: 0;
+  border-radius: 30px 36px 28px 34px;
+  box-shadow: var(--clay-shadow-lg);
+}
+
+.profile-head__avatar {
+  border-radius: 22px 26px 20px 24px;
+  background: var(--accent);
+  color: #2a1510;
+  box-shadow: 0 16px 28px -16px rgba(217, 120, 79, 0.9),
+    inset 0 2px 0 rgba(255, 235, 220, 0.45);
+}
+
+.profile-head__eyebrow {
+  color: var(--accent-2);
+}
+
+.profile-stats {
+  gap: 12px;
+}
+
+.stat-card {
+  background: var(--surface-2);
+  border: 0;
+  border-radius: 22px 28px 20px 26px;
+  box-shadow: var(--clay-shadow);
+}
+
+.stat-card strong {
+  background: linear-gradient(120deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.stat-card span {
+  color: var(--muted);
+}
+
+.profile-section .section__head {
+  border-radius: 24px 30px 22px 28px;
+}
+
+.continue-card {
+  background: var(--surface);
+  border: 0;
+  border-radius: 22px 27px 20px 25px;
+  box-shadow: var(--clay-shadow);
+}
+
+.continue-card:hover {
+  transform: translateY(-4px) rotate(-0.5deg);
+  box-shadow: var(--clay-shadow-lg);
+}
+
+.continue-card__poster {
+  border-radius: 16px 20px 15px 19px;
+  overflow: hidden;
+}
+
+.progress-line {
+  background: var(--surface-3);
+  border-radius: 999px;
+  box-shadow: var(--clay-in);
+}
+
+.progress-line > span,
+.progress-line > i,
+.progress-line > div {
+  background: var(--accent);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 235, 220, 0.4);
+}
+
+.empty--soft {
+  background: var(--surface);
+  border: 0;
+  border-radius: 24px 30px 22px 28px;
+  box-shadow: var(--clay-in);
+}
+
+/* admin */
+
+.admin-page {
+  padding-block: 28px 56px;
+}
+
+.admin-layout {
+  gap: 18px;
+}
+
+.admin-form,
+.admin-list {
+  background: var(--surface);
+  border: 0;
+  border-radius: 28px 34px 26px 32px;
+  box-shadow: var(--clay-shadow-lg);
+}
+
+.admin-form__head,
+.admin-list__head {
+  border-bottom: 0;
+}
+
+.admin-form .field__input {
+  background: var(--surface-2);
+  border: 0;
+  border-radius: 16px 20px 15px 19px;
+  box-shadow: var(--clay-in);
+}
+
+.admin-check {
+  background: var(--surface-2);
+  border-radius: 14px 18px 13px 17px;
+  box-shadow: var(--clay-in);
+}
+
+.admin-item {
+  background: var(--surface-2);
+  border: 0;
+  border-radius: 18px 23px 16px 21px;
+  box-shadow: var(--clay-shadow);
+}
+
+.admin-item__poster {
+  border-radius: 12px 16px 11px 15px;
+}
+
+.admin-item__src {
+  color: var(--muted);
+}
+
+.admin-list__empty {
+  background: var(--surface-2);
+  border: 0;
+  border-radius: 18px 22px 16px 20px;
+  box-shadow: var(--clay-in);
+  color: var(--muted);
+}
+
+.icon-btn--danger {
+  background: rgba(217, 120, 79, 0.2);
+  color: #ffbfa6;
+  box-shadow: inset 0 0 0 1px rgba(217, 120, 79, 0.3);
+}
+
+.btn--sm {
+  border-radius: 14px 18px 13px 17px;
+}
+
+.pill--admin {
+  background: rgba(217, 120, 79, 0.22);
+  color: #ffcbb6;
+}
+
+.pill--line {
+  background: var(--surface-2);
+}
+
+.field__hint {
+  color: var(--muted-2);
+}
+
+/* quick add links */
+
+.admin-quick {
+  margin-bottom: 18px;
+  padding: 20px;
+  background: var(--surface);
+  border-radius: 26px 32px 24px 30px;
+  box-shadow: var(--clay-shadow-lg);
+}
+
+.admin-quick__head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.admin-quick__head p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.admin-quick__form {
+  margin-top: 14px;
+}
+
+.admin-quick__form textarea {
+  width: 100%;
+  min-height: 92px;
+  padding: 12px 14px;
+  resize: vertical;
+  line-height: 1.9;
+  font-family: inherit;
+}
+
+.admin-quick__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.admin-quick__row .field {
+  flex: 1;
+  min-width: 160px;
+  margin: 0;
+}
+
+.admin-quick .admin-msg {
+  margin-top: 10px;
+}
+
+/* ---------- accessibility ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  .hero__poster,
+  .section {
+    animation: none !important;
+  }
+  .card,
+  .poster,
+  .btn,
+  .icon-btn {
+    transition: none !important;
+  }
+}
+
+/* ============================================================
+   صحنهٔ کوچه — چراغ دیواری، مه و نور
+   ============================================================ */
+
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: #04060a;
+}
+
+body::before {
+  background: none;
+}
+
+.scene__sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(72% 52% at 50% 64%, rgba(255, 196, 120, 0.2), transparent 62%),
+    radial-gradient(130% 90% at 50% -10%, #0a0f18 0%, #05070c 58%, #030407 100%);
+}
+
+/* دیوارهای دو طرف با پرسپکتیو */
+.scene__wall {
+  position: absolute;
+  top: -4%;
+  height: 108%;
+  width: 46%;
+}
+
+.scene__wall::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.34;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23w)'/%3E%3C/svg%3E");
+}
+
+.scene__wall--left {
+  left: -2%;
+  clip-path: polygon(0 0, 100% 11%, 100% 87%, 0 100%);
+  background:
+    linear-gradient(90deg, #05080e 0%, #0b111a 58%, #0a0f18 100%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0 2px, transparent 2px 8px);
+  box-shadow: inset -40px 0 120px rgba(0, 0, 0, 0.7);
+}
+
+.scene__wall--right {
+  right: -2%;
+  clip-path: polygon(0 11%, 100% 0, 100% 100%, 0 87%);
+  background:
+    linear-gradient(270deg, #090c12 0%, #10151f 55%, #1a1a1e 100%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0 2px, transparent 2px 8px);
+}
+
+.scene__wall--right::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    46% 34% at 82% 14%,
+    rgba(255, 186, 110, 0.38),
+    rgba(255, 150, 70, 0.1) 45%,
+    transparent 70%
+  );
+  mix-blend-mode: screen;
+  opacity: calc(var(--lamp-flicker, 1) * 0.9);
+}
+
+/* پنجره‌ها */
+.scene__window {
+  position: absolute;
+  width: 6.5vw;
+  max-width: 92px;
+  aspect-ratio: 0.62;
+  background: linear-gradient(180deg, rgba(255, 205, 140, 0.34), rgba(255, 175, 95, 0.08));
+  border: 2px solid rgba(6, 8, 12, 0.9);
+  border-radius: 2px;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.8), 0 0 34px rgba(255, 180, 100, 0.16),
+    0 8px 0 rgba(0, 0, 0, 0.45);
+}
+
+.scene__window::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent 0 45%, rgba(6, 8, 12, 0.9) 45% 49%);
+}
+
+.scene__window::after {
+  content: "";
+  position: absolute;
+  inset: 0 48% 0 auto;
+  width: 2px;
+  background: rgba(6, 8, 12, 0.9);
+}
+
+.scene__window--l1 {
+  left: 5%;
+  top: 18%;
+  transform: skewY(3deg);
+}
+
+.scene__window--l2 {
+  left: 15%;
+  top: 50%;
+  width: 4.6vw;
+  opacity: 0.55;
+  transform: skewY(3deg);
+}
+
+.scene__window--r1 {
+  right: 6%;
+  top: 34%;
+  width: 7vw;
+  opacity: 0.9;
+}
+
+.scene__window--r2 {
+  right: 18%;
+  top: 10%;
+  width: 4.4vw;
+  opacity: 0.5;
+}
+
+.scene__window--l3 {
+  left: 8%;
+  top: 66%;
+  width: 5vw;
+  opacity: 0.35;
+  transform: skewY(3deg);
+}
+
+.scene__window--r3 {
+  right: 24%;
+  top: 48%;
+  width: 5vw;
+  opacity: 0.45;
+}
+
+.scene__door {
+  position: absolute;
+  left: 1.5%;
+  bottom: 20%;
+  width: 8.5vw;
+  height: 24vh;
+  background: linear-gradient(180deg, #0a0d13, #05070a 70%);
+  border: 2px solid rgba(4, 6, 9, 0.9);
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.8), 0 0 24px rgba(0, 0, 0, 0.5);
+  transform: skewY(2deg);
+  opacity: 0.9;
+}
+
+.scene__door::after {
+  content: "";
+  position: absolute;
+  right: 12%;
+  top: 48%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 190, 110, 0.5);
+}
+
+.scene__pipe {
+  position: absolute;
+  right: 11%;
+  top: 10%;
+  width: 7px;
+  height: 48vh;
+  background: linear-gradient(90deg, #05070a, #1b2029 45%, #05070a);
+  opacity: 0.55;
+  border-radius: 4px;
+}
+
+/* زمین خیس و بازتاب‌ها */
+.scene__ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 33%;
+  background:
+    radial-gradient(52% 80% at 50% 0%, rgba(255, 190, 110, 0.24), transparent 62%),
+    linear-gradient(180deg, rgba(255, 170, 90, 0.08), rgba(6, 8, 12, 0.92) 55%, #04060a);
+}
+
+.scene__ground::before {
+  content: "";
+  position: absolute;
+  right: 6%;
+  top: 0;
+  width: 24%;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(255, 190, 110, 0.22), transparent 78%);
+  filter: blur(14px);
+  mix-blend-mode: screen;
+  opacity: calc(var(--lamp-flicker, 1) * 0.8);
+}
+
+.scene__ground::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 215, 160, 0.055) 0 1px, transparent 1px 46px),
+    repeating-linear-gradient(0deg, rgba(255, 215, 160, 0.045) 0 1px, transparent 1px 28px);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 45%);
+  mask-image: linear-gradient(180deg, transparent, #000 45%);
+}
+
+/* نور انتهای کوچه */
+.scene__glow {
+  position: absolute;
+  left: 50%;
+  top: 57%;
+  width: 46vw;
+  height: 38vh;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 208, 135, 0.34),
+    rgba(255, 170, 90, 0.12) 38%,
+    transparent 70%
+  );
+  filter: blur(28px);
+  mix-blend-mode: screen;
+  animation: endBreathe 11s ease-in-out infinite alternate;
+}
+
+/* نور چراغ روی دیوار */
+.scene__lampwash {
+  position: absolute;
+  right: -4%;
+  top: -8%;
+  width: 30vw;
+  height: 36vh;
+  background: radial-gradient(
+    circle at 76% 22%,
+    rgba(255, 196, 120, 0.24),
+    rgba(255, 150, 70, 0.07) 40%,
+    transparent 68%
+  );
+  filter: blur(26px);
+  mix-blend-mode: screen;
+  opacity: calc(var(--lamp-flicker, 1) * 0.95);
+}
+
+.scene__shaft {
+  position: absolute;
+  top: 4%;
+  right: 0;
+  width: 40vw;
+  height: 56vh;
+  background: linear-gradient(
+    215deg,
+    rgba(255, 196, 126, 0.26),
+    rgba(255, 170, 90, 0.06) 42%,
+    transparent 72%
+  );
+  clip-path: polygon(0 0, 100% 16%, 72% 100%, 0 60%);
+  filter: blur(20px);
+  mix-blend-mode: screen;
+  opacity: calc(var(--lamp-flicker, 1) * 0.9);
+}
+
+/* مه زنده */
+.scene__fog {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: screen;
+  opacity: 0.95;
+}
+
+/* چراغ دیواری */
+.scene__lantern {
+  position: absolute;
+  top: 58px;
+  right: clamp(6px, 3.2vw, 52px);
+  width: clamp(120px, 14vw, 220px);
+  display: none;
+  filter: drop-shadow(0 10px 30px rgba(255, 160, 70, 0.25));
+}
+
+body:has(.hero-wrap) .scene__lantern {
+  display: block;
+}
+
+.scene__lantern svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: brightness(calc(0.72 + 0.28 * var(--lamp-flicker, 1)));
+  transition: filter 0.08s linear;
+}
+
+.lantern-halo {
+  opacity: calc(var(--lamp-flicker, 1) * 0.95);
+}
+
+/* وینیت */
+.scene__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    120% 90% at 50% 42%,
+    transparent 45%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+}
+
+/* هیرو کوچک‌تر تا چراغ گوشه دیده شود */
+.hero-wrap {
+  max-width: min(820px, 76vw);
+  margin-inline-start: auto;
+  margin-inline-end: 0;
+}
+
+.hero {
+  min-height: 400px;
+  background: rgba(5, 6, 9, 0.18);
+}
+
+.hero__slide {
+  background:
+    radial-gradient(
+      115% 135% at 82% 0%,
+      color-mix(in srgb, var(--c1) 50%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      85% 115% at 4% 100%,
+      color-mix(in srgb, var(--c2) 50%, transparent),
+      transparent 60%
+    ),
+    rgba(5, 6, 10, 0.34);
+}
+
+@keyframes endBreathe {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+/* موبایل */
+@media (max-width: 900px) {
+  .scene__photo {
+    background-size: cover;
+    background-position: 82% -120px;
+  }
+  .hero-wrap {
+    max-width: 100%;
+    padding-top: 92px;
+  }
+  .scene__lantern {
+    width: 104px;
+    top: 62px;
+    right: 8px;
+  }
+  .scene__wall {
+    width: 54%;
+  }
+  .scene__glow {
+    width: 78vw;
+  }
+}
+
+/* احترام به کاهش حرکت */
+@media (prefers-reduced-motion: reduce) {
+  .scene__glow {
+    animation: none !important;
+  }
+}
+
+/* ---------- پس‌زمینهٔ نقاشی‌شده (عکس اصلی، بدون شخص) ---------- */
+
+.scene__photo {
+  position: absolute;
+  inset: 0;
+  background-image: url("scene-alley-3.jpg");
+  background-size: auto 100%;
+  background-position: right top;
+  background-repeat: no-repeat;
+  filter: saturate(1.03) contrast(1.04);
+}
+
+.scene__photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(4, 6, 10, 0.96) 0%,
+    rgba(4, 6, 10, 0.6) 16%,
+    rgba(4, 6, 10, 0) 40%
+  );
+}
+
+.scene__photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(3, 5, 8, 0.62) 0%,
+    rgba(3, 5, 8, 0.42) 26%,
+    rgba(4, 6, 10, 0.5) 58%,
+    rgba(4, 6, 10, 0.78) 82%,
+    rgba(4, 6, 10, 0.96) 100%
+  );
+}
+
+/* در صفحات داخلی، عکس محو و تاریک می‌شود تا متن خوانا بماند */
+body:not(.is-home) .scene__photo {
+  display: none;
+}
+
+body:not(.is-home) .scene__lampglow,
+body:not(.is-home) .scene__lampcore {
+  display: none;
+}
+
+/* اجزای صحنهٔ CSS دیگر لازم نیستند */
+.scene__sky,
+.scene__wall,
+.scene__window,
+.scene__door,
+.scene__pipe,
+.scene__ground,
+.scene__glow {
+  display: none;
+}
+
+/* هالهٔ چراغ روی عکس */
+.scene__lampglow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 420px;
+  height: 420px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 198, 118, 0.5),
+    rgba(255, 170, 90, 0.16) 42%,
+    transparent 68%
+  );
+  filter: blur(26px);
+  mix-blend-mode: screen;
+  opacity: calc(var(--lamp-flicker, 1) * 0.95);
+  pointer-events: none;
+}
+
+.scene__lampcore {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 80px;
+  height: 100px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 246, 214, 0.95),
+    rgba(255, 210, 140, 0.45) 55%,
+    transparent 76%
+  );
+  filter: blur(7px);
+  mix-blend-mode: screen;
+  opacity: calc(var(--lamp-flicker, 1) * 0.9);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene__lampglow,
+  .scene__lampcore {
+    transition: none;
+  }
+}

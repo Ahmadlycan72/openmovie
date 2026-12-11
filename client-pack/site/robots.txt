@@ -1,0 +1,7 @@
+# openmovie
+
+User-agent: *
+Allow: /
+
+# آدرس دامنه را پس از استقرار جایگزین کنید
+Sitemap: https://openmovie.example/sitemap.xml

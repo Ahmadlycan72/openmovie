@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="OpenMovie">
+  <defs>
+    <radialGradient id="omBubble" cx="36%" cy="26%" r="85%">
+      <stop offset="0" stop-color="#ff7a45" />
+      <stop offset="0.35" stop-color="#ff3418" />
+      <stop offset="0.72" stop-color="#e00700" />
+      <stop offset="1" stop-color="#8f0200" />
+    </radialGradient>
+    <linearGradient id="omGloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".9" />
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity=".12" />
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="omPlay" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" />
+      <stop offset="0.55" stop-color="#f4f6fb" />
+      <stop offset="1" stop-color="#d6dbe7" />
+    </linearGradient>
+    <linearGradient id="omRim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd9c9" stop-opacity=".85" />
+      <stop offset="0.45" stop-color="#ff8a6a" stop-opacity=".2" />
+      <stop offset="1" stop-color="#5a0000" stop-opacity=".35" />
+    </linearGradient>
+    <clipPath id="omClip">
+      <circle cx="48" cy="44" r="38" />
+    </clipPath>
+    <filter id="omShadow" x="-35%" y="-35%" width="170%" height="170%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3.2" flood-color="#3b0000" flood-opacity=".45" />
+    </filter>
+    <filter id="omPlayShadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-color="#5c0400" flood-opacity=".45" />
+    </filter>
+  </defs>
+
+  <!-- دم حباب پشت دایره -->
+  <path d="M31 65 C30 76 26 86 22 91 C32 87 42 83 53 81 Z" fill="#c40600" />
+
+  <!-- حباب اصلی -->
+  <circle cx="48" cy="44" r="38" fill="url(#omBubble)" filter="url(#omShadow)" />
+
+  <g clip-path="url(#omClip)">
+    <!-- براقی بالا -->
+    <ellipse cx="40" cy="19" rx="36" ry="21" fill="url(#omGloss)" opacity=".62" />
+    <!-- سایهٔ پایین -->
+    <ellipse cx="48" cy="82" rx="44" ry="22" fill="#6d0100" opacity=".4" />
+    <!-- برق نقطه‌ای -->
+    <ellipse cx="29" cy="26" rx="9.5" ry="5.5" fill="#ffffff" opacity=".35" transform="rotate(-28 29 26)" />
+    <ellipse cx="66" cy="24" rx="4" ry="2.2" fill="#ffffff" opacity=".22" transform="rotate(30 66 24)" />
+  </g>
+
+  <!-- لبهٔ روشن -->
+  <circle cx="48" cy="44" r="37.2" fill="none" stroke="url(#omRim)" stroke-width="1.6" />
+
+  <!-- مثلث پخش -->
+  <g filter="url(#omPlayShadow)">
+    <path
+      d="M42 31.5 L69 44 L42 56.5 Z"
+      fill="url(#omPlay)"
+      stroke="url(#omPlay)"
+      stroke-width="5"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M42 31.5 L69 44 L42 56.5 Z"
+      fill="none"
+      stroke="#8a0b00"
+      stroke-width="1"
+      stroke-linejoin="round"
+      opacity=".35"
+    />
+  </g>
+</svg>

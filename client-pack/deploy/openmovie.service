@@ -1,0 +1,23 @@
+[Unit]
+Description=openmovie (Express + SQLite)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/openmovie/server
+EnvironmentFile=/opt/openmovie/server/.env
+Environment=NODE_ENV=production
+Environment=SERVE_STATIC=true
+ExecStart=/usr/bin/node src/app.js
+Restart=always
+RestartSec=5
+# امنیت پایه
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/opt/openmovie/server/data
+User=openmovie
+Group=openmovie
+
+[Install]
+WantedBy=multi-user.target

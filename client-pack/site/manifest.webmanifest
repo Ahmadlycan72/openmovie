@@ -1,0 +1,50 @@
+{
+  "name": "openmovie — فیلم و سریال",
+  "short_name": "openmovie",
+  "description": "کشف و تماشای فیلم و سریال؛ فارسی و راست‌به‌چپ.",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./index.html#/",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#171628",
+  "theme_color": "#171628",
+  "categories": [
+    "entertainment",
+    "video"
+  ],
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "فیلم‌ها",
+      "url": "./index.html#/browse?type=movie"
+    },
+    {
+      "name": "سریال‌ها",
+      "url": "./index.html#/browse?type=series"
+    },
+    {
+      "name": "لیست من",
+      "url": "./index.html#/favorites"
+    },
+    {
+      "name": "پروفایل",
+      "url": "./index.html#/profile"
+    }
+  ]
+}
