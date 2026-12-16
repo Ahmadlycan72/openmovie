@@ -565,8 +565,11 @@
               <a class="topitem" href="#/title/${item.id}">
                 <span class="topitem__rank">${faNum(index + 1)}</span>
                 <span class="topitem__thumb" style="--c1:${item.colors[0]};--c2:${item.colors[1]}">
-                  ${item.poster ? `<img src="${esc(item.poster)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" />` : ""}
-                  <span class="topitem__letter">${esc(item.title.charAt(0))}</span>
+                  ${
+                    item.poster
+                      ? `<img src="${esc(item.poster)}" alt="" loading="lazy" decoding="async" onerror="this.nextElementSibling.hidden=false;this.remove()" /><span class="topitem__letter" hidden>${esc(item.title.charAt(0))}</span>`
+                      : `<span class="topitem__letter">${esc(item.title.charAt(0))}</span>`
+                  }
                 </span>
                 <div class="topitem__info">
                   <h3>${esc(item.title)}</h3>

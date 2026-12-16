@@ -419,10 +419,14 @@
   top: 38%;
 }
 
-/* ردیف برترین‌ها با تصویر واقعی */
+/* ردیف برترین‌ها: پوستر واقعی هر عنوان (حرف فقط اگر پوستر نبود) */
 .topitem__thumb {
   position: relative;
+  width: 62px;
+  height: 90px;
+  border-radius: 12px;
   overflow: hidden;
+  box-shadow: 0 12px 22px -14px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
 .topitem__thumb img {
@@ -438,8 +442,22 @@
 }
 
 .topitem__thumb .topitem__letter {
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #fff;
+}
+
+.topitem__thumb .topitem__letter[hidden] {
+  display: none;
+}
+
+[data-theme="light"] .topitem__thumb {
+  box-shadow: 0 12px 22px -14px rgba(72, 58, 40, 0.5), inset 0 0 0 1px rgba(44, 42, 39, 0.12);
 }
 
 /* ---------- بک‌دراپ صفحهٔ جزئیات ---------- */
