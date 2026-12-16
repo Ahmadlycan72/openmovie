@@ -1,4 +1,4 @@
-window.OpenMovieData = [
+window.OpenMovieData = [   { "id": "sintel", "title": "سینتل", "original": "Sintel", "type": "movie", "year": 2010, "rating": 7.5, "genres": ["انیمیشن", "فانتزی"], "duration": 15, "director": "Colin Levy", "cast": [], "country": "هلند", "language": "انگلیسی", "colors": ["#0ea5e9", "#0a1024"], "featured": false, "magnet": "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel", "synopsis": "فیلم کوتاه آزاد سینتل؛ دختری جوان در جست‌وجوی اژدهایی که زمانی نجاتش داده بود سفری خطرناک را آغاز می‌کند." },
   {
     "id": "oppenheimer",
     "title": "اوپنهایمر",
