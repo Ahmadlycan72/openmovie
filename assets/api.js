@@ -27,8 +27,15 @@
     mode: API_BASE ? "remote" : "local",
     degraded: false,
     ready: false,
+    catalog: false,
     user: null,
   };
+
+  /* کاتالوگ استاتیک (data/catalog) وقتی سروری در دسترس نیست */
+  function staticCatalog() {
+    const catalog = typeof window !== "undefined" ? window.OpenMovieCatalog : null;
+    return state.catalog && catalog ? catalog : null;
+  }
 
   /* ---------- کمک‌تابع‌های ذخیره‌سازی ---------- */
   function readJSON(key, fallback) {
@@ -178,12 +185,21 @@
 
   /* ---------- پیاده‌سازی محلی (نسخهٔ نمایشی) ---------- */
   const mock = {
-    async titles() {
+    async titles(params = {}) {
+      const catalog = staticCatalog();
+      if (catalog) {
+        return catalog.search(params || {});
+      }
       const items = window.OpenMovieData || [];
-      return { items };
+      return { items, total: items.length };
     },
 
     async title(id) {
+      const catalog = staticCatalog();
+      if (catalog) {
+        const found = await catalog.getTitle(id);
+        if (found) return { item: found };
+      }
       const item = (window.OpenMovieData || []).find((entry) => entry.id === id);
       if (!item) throw fail("این عنوان پیدا نشد.", "not_found");
       return { item };
@@ -321,6 +337,11 @@
       return state.mode === "remote";
     },
 
+    /* آیا کاتالوگ استاتیک (data/catalog) در دسترس است؟ */
+    hasCatalog() {
+      return Boolean(state.catalog && window.OpenMovieCatalog && window.OpenMovieCatalog.available);
+    },
+
     async init() {
       if (state.ready) return API.status();
       if (state.mode === "remote") {
@@ -333,6 +354,14 @@
           state.degraded = true;
         }
       }
+      if (state.mode === "local" && window.OpenMovieCatalog) {
+        try {
+          await window.OpenMovieCatalog.init();
+          state.catalog = true;
+        } catch (error) {
+          state.catalog = false;
+        }
+      }
       state.ready = true;
       return API.status();
     },
@@ -341,6 +370,7 @@
       return {
         mode: state.mode,
         degraded: state.degraded,
+        catalog: Boolean(state.catalog),
         apiBase: API_BASE,
         mediaBase: CFG.mediaBase || "",
         version: CFG.appVersion,
@@ -410,7 +440,7 @@
         (path) => request(path),
         qs ? `/titles?${qs}` : "/titles?limit=200",
         { timeout: 12000 },
-        () => mock.titles()
+        () => mock.titles(params)
       );
     },
 

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "name": "openmovie-catalog",
+  "generatedAt": "2026-12-16T14:14:16.609Z",
+  "source": "server/data/openmovie.db",
+  "total": 9794,
+  "counts": {
+    "movie": 5833,
+    "series": 3961
+  },
+  "columns": [
+    "id",
+    "type",
+    "title",
+    "original",
+    "year",
+    "rating",
+    "votes",
+    "genres",
+    "colors",
+    "poster",
+    "featured",
+    "magnet",
+    "director",
+    "cast",
+    "chunk"
+  ],
+  "index": {
+    "prefix": "index-",
+    "width": 2,
+    "count": 40,
+    "chunkSize": 250
+  },
+  "titles": {
+    "prefix": "titles-",
+    "width": 3,
+    "count": 98,
+    "chunkSize": 100
+  },
+  "home": "home.json"
+}

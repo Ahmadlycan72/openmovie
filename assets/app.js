@@ -137,6 +137,7 @@
     user: null,
     authBusy: false,
     homeNewest: null,
+    homeFeatured: null,
   };
 
   function loadFavorites() {
@@ -435,7 +436,10 @@
   let heroTimer = null;
 
   function renderHome() {
-    let featured = DATA.filter((item) => item.featured);
+    let featured =
+      state.homeFeatured && state.homeFeatured.length
+        ? state.homeFeatured.slice()
+        : DATA.filter((item) => item.featured);
     if (featured.length < 3) {
       const strong = DATA.filter(
         (item) => item.poster && Number(item.rating) >= 7.5 && Number(item.votes) >= 1500
@@ -769,7 +773,7 @@ async function loadBrowsePage(reset) {
   let total = 0;
 
   try {
-    if (API && API.isRemote()) {
+    if (API && (API.isRemote() || (API.hasCatalog && API.hasCatalog()))) {
       const result = await API.titles({
         type: browse.type,
         genre: browse.genre,
@@ -1890,10 +1894,12 @@ async function loadBrowsePage(reset) {
 
   async function renderWatch(id, params = new URLSearchParams()) {
     let item = DATA.find((entry) => entry.id === id);
-    if (!item) {
+    const needsFull =
+      API && API.hasCatalog && API.hasCatalog() && (!item || !item.synopsis);
+    if (!item || needsFull) {
       try {
         const result = await API.title(id);
-        item = result && result.item;
+        item = (result && result.item) || item;
       } catch (error) {
         /* نادیده بگیر */
       }
@@ -2379,10 +2385,15 @@ async function loadBrowsePage(reset) {
   async function renderDetail(id) {
     let item = DATA.find((entry) => entry.id === id);
 
-    if (!item) {
+    /* در حالت کاتالوگ استاتیک، DATA فقط خلاصهٔ عنوان‌هاست؛ جزئیات کامل
+       (خلاصه داستان، بازیگران، منبع پخش) را جداگانه از تکهٔ مربوط می‌گیریم */
+    const needsFull =
+      API && API.hasCatalog && API.hasCatalog() && (!item || !item.synopsis);
+
+    if (!item || needsFull) {
       try {
         const result = await API.title(id);
-        item = result && result.item;
+        item = (result && result.item) || item;
       } catch (error) {
         /* نادیده بگیر */
       }
@@ -2392,6 +2403,25 @@ async function loadBrowsePage(reset) {
       renderNotFound();
       return;
     }
+
+    item = Object.assign(
+      {
+        synopsis: "",
+        director: "",
+        cast: [],
+        country: "",
+        language: "",
+        genres: [],
+        colors: ["#334155", "#0a0f1a"],
+        votes: 0,
+        rating: 0,
+        year: 0,
+        title: "",
+        original: "",
+        type: "movie",
+      },
+      item
+    );
 
     const pool = DATA.filter(
       (entry) => entry.type === "movie" || entry.type === "series"
@@ -2816,7 +2846,7 @@ async function loadBrowsePage(reset) {
     const seq = ++suggestSeq;
     let results = [];
 
-    if (API && API.isRemote()) {
+    if (API && (API.isRemote() || (API.hasCatalog && API.hasCatalog()))) {
       try {
         const result = await API.titles({ q: query, limit: 6, sort: "rating" });
         results = (result && result.items) || [];
@@ -3190,6 +3220,28 @@ async function loadBrowsePage(reset) {
   });
 
   window.addEventListener("hashchange", router);
+
+  /* ---------- بارگذاری کاتالوگ استاتیک (وقتی سروری در کار نیست) ---------- */
+  async function loadStaticCatalog() {
+    if (!window.OpenMovieCatalog || !API || !API.hasCatalog || !API.hasCatalog()) return false;
+    try {
+      const items = await window.OpenMovieCatalog.loadAll();
+      if (!items || !items.length) return false;
+      DATA = items;
+      rebuildGenres();
+      state.favorites = new Set(loadFavorites());
+      updateFavCount();
+      try {
+        const hero = await window.OpenMovieCatalog.home();
+        state.homeFeatured = (hero && hero.featured) || null;
+      } catch (error) {
+        state.homeFeatured = null;
+      }
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
 
   /* ---------- ورود، ثبت‌نام و همگام‌سازی ---------- */
   async function loadRemoteTitles() {
@@ -3567,6 +3619,9 @@ async function loadBrowsePage(reset) {
     try {
       await API.init();
       if (await loadRemoteTitles()) needsRender = true;
+      if (!needsRender && API && API.hasCatalog && API.hasCatalog()) {
+        if (await loadStaticCatalog()) needsRender = true;
+      }
       const session = await API.me();
       if (session && session.user) {
         await applySession(session.user);

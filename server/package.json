@@ -17,7 +17,8 @@
     "import:discover": "node scripts/import-discover.js",
     "enrich": "node scripts/enrich-details.js",
     "import:links": "node scripts/import-links.js",
-    "dedupe": "node scripts/dedupe-tmdb.js"
+    "dedupe": "node scripts/dedupe-tmdb.js",
+    "export:static": "node scripts/export-static-catalog.js"
   },
   "dependencies": {
     "dotenv": "^16.4.5",
