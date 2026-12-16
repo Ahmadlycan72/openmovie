@@ -3017,19 +3017,7 @@ async function loadBrowsePage(reset) {
     const parts = pathPart.split("/").filter(Boolean);
     const isHome = parts.length === 0;
     document.body.classList.toggle("is-home", isHome);
-    const sceneEl = document.querySelector(".scene");
-    if (sceneEl) {
-      const photoEl = sceneEl.querySelector(".scene__photo");
-      if (isHome) {
-        if (!photoEl) {
-          const el = document.createElement("div");
-          el.className = "scene__photo";
-          sceneEl.prepend(el);
-        }
-      } else if (photoEl) {
-        photoEl.remove();
-      }
-    }
+    /* horror background photo stays on every page */
 
     view.classList.remove("view-enter");
     view.innerHTML = "";
