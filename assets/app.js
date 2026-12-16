@@ -3620,7 +3620,15 @@ async function loadBrowsePage(reset) {
       await API.init();
       if (await loadRemoteTitles()) needsRender = true;
       if (!needsRender && API && API.hasCatalog && API.hasCatalog()) {
-        if (await loadStaticCatalog()) needsRender = true;
+        if (await loadStaticCatalog()) {
+          needsRender = true;
+        } else {
+          /* اگر بارگذاری اول نیمه‌کاره ماند (مثلاً CDN تازه در حال انتشار است)
+             یک بار دیگر با تأخیر امتحان کن و صفحه را دوباره بساز */
+          window.setTimeout(async () => {
+            if (await loadStaticCatalog()) router();
+          }, 3000);
+        }
       }
       const session = await API.me();
       if (session && session.user) {

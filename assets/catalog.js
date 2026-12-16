@@ -32,12 +32,28 @@
     return new URL(BASE + name, document.baseURI).href;
   }
 
-  async function fetchJson(name) {
-    const response = await fetch(absUrl(name), { headers: { Accept: "application/json" } });
-    if (!response.ok) {
-      throw new Error(`catalog: ${name} → HTTP ${response.status}`);
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  /* یک درخواست با دو بار تلاش دوباره؛ اگر CDN هنگام انتشار هنوز نسخهٔ
+     قدیمی را داشته باشد، بار دوم با reload گرفته می‌شود */
+  async function fetchJson(name, attempts = 3) {
+    let lastError = null;
+    for (let attempt = 0; attempt < attempts; attempt += 1) {
+      try {
+        const response = await fetch(absUrl(name), {
+          headers: { Accept: "application/json" },
+          cache: attempt ? "reload" : "default",
+        });
+        if (!response.ok) {
+          throw new Error(`catalog: ${name} → HTTP ${response.status}`);
+        }
+        return await response.json();
+      } catch (error) {
+        lastError = error;
+        if (attempt < attempts - 1) await wait(400 * (attempt + 1));
+      }
     }
-    return response.json();
+    throw lastError || new Error(`catalog: ${name} ناموفق بود`);
   }
 
   /* ---------- نرمال‌سازی متن برای جستجو (هم‌سان با app.js) ---------- */
@@ -149,12 +165,7 @@
       while (cursor < parts.length) {
         const name = parts[cursor];
         cursor += 1;
-        let data;
-        try {
-          data = await fetchJson(name);
-        } catch (error) {
-          data = await fetchJson(name); // یک بار تلاش دوباره
-        }
+        const data = await fetchJson(name);
         batches.push({ name, data });
       }
     };
