@@ -107,6 +107,8 @@
       email: user.email,
       createdAt: user.createdAt,
       plan: user.plan || "free",
+      subPlan: user.subPlan || null,
+      subUntil: user.subUntil || null,
       role: user.role || "user",
     };
   }
@@ -254,6 +256,29 @@
       writeSession(null);
       state.user = null;
       return { ok: true };
+    },
+
+    /* خرید/تمدید اشتراک در حالت نمایشی (بدون پرداخت واقعی) */
+    async subscribe(planId) {
+      const months = planId === "1m" ? 1 : planId === "3m" ? 3 : 0;
+      if (!months) throw fail("پلن اشتراک نامعتبر است.", "invalid_plan");
+      const session = readSession();
+      if (!session || !session.userId) {
+        throw fail("برای خرید اشتراک باید وارد حساب شوی.", "auth_required");
+      }
+      const users = readUsers();
+      const user = users.find((entry) => entry.id === session.userId);
+      if (!user) throw fail("حساب کاربری پیدا نشد؛ دوباره وارد شو.", "auth_required");
+      const now = Date.now();
+      const currentUntil = Date.parse(user.subUntil || "");
+      const base = !Number.isNaN(currentUntil) && currentUntil > now ? currentUntil : now;
+      const until = new Date(base + months * 30 * 24 * 60 * 60 * 1000);
+      user.plan = planId === "3m" ? "sub_3m" : "sub_1m";
+      user.subPlan = planId;
+      user.subUntil = until.toISOString();
+      writeUsers(users);
+      state.user = publicUser(user);
+      return { user: state.user, plan: planId, until: user.subUntil };
     },
 
     favoritesKey() {
@@ -428,6 +453,19 @@
       }
       state.user = null;
       return result;
+    },
+
+    /* خرید اشتراک: در حالت سرور از /me/subscription و در حالت محلی از حافظهٔ مرورگر */
+    async subscribe(planId) {
+      if (planId !== "1m" && planId !== "3m") {
+        throw fail("پلن اشتراک نامعتبر است.", "invalid_plan");
+      }
+      if (state.mode === "remote") {
+        const data = await request("/me/subscription", { method: "POST", body: { plan: planId } });
+        if (data && data.user) state.user = data.user;
+        return data;
+      }
+      return mock.subscribe(planId);
     },
 
     async titles(params = {}) {

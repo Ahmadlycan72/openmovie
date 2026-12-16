@@ -76,4 +76,23 @@ router.put("/progress/:titleId", (req, res) => {
   res.json({ ok: true, titleId, position, duration });
 });
 
+/* ---------- اشتراک ---------- */
+const SUBSCRIPTION_PLANS = {
+  "1m": { months: 1, plan: "sub_1m" },
+  "3m": { months: 3, plan: "sub_3m" },
+};
+
+router.post("/subscription", (req, res) => {
+  const planId = String((req.body && req.body.plan) || "");
+  const chosen = SUBSCRIPTION_PLANS[planId];
+  if (!chosen) {
+    return res.status(400).json({ message: "پلن اشتراک نامعتبر است.", code: "invalid_plan" });
+  }
+  db.prepare("UPDATE users SET plan = ? WHERE id = ?").run(chosen.plan, req.user.id);
+  const user = db
+    .prepare("SELECT id, name, email, plan, role, created_at AS createdAt FROM users WHERE id = ?")
+    .get(req.user.id);
+  res.json({ ok: true, plan: planId, user });
+});
+
 module.exports = router;

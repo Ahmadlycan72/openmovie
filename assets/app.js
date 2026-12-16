@@ -426,13 +426,80 @@
   function playActionHTML(item, extraClass = "") {
     const cls = `btn btn--primary btn--lg ${extraClass}`.trim();
     if (hasPlayableMedia(item)) {
-      return `<a class="${cls}" href="#/watch/${item.id}">${ICONS.play} پخش</a>`;
+      return `<a class="${cls}" href="#/watch/${item.id}" data-sub-gate>${ICONS.play} پخش</a>`;
     }
     if (isPlayable(item)) {
-      return `<a class="${cls}" href="${torrentHref(item)}" target="_blank" rel="noopener">${ICONS.play} پخش</a>`;
+      return `<a class="${cls}" href="${torrentHref(item)}" target="_blank" rel="noopener" data-sub-gate>${ICONS.play} پخش</a>`;
     }
     return `<span class="${cls} is-disabled" aria-disabled="true" title="این عنوان هنوز منبع پخش ندارد">${ICONS.play} به‌زودی</span>`;
   }
+
+  /* ---------- اشتراک (پخش و دانلود فقط برای عضو دارای اشتراک) ---------- */
+  const SUBSCRIPTION_PLANS = [
+    {
+      id: "3m",
+      name: "اشتراک ۳ ماهه",
+      priceLabel: "۱۲۵ هزار تومان",
+      note: "سه ماه دسترسی کامل؛ به‌صرفه‌تر از خرید ماهانه",
+      best: true,
+    },
+    {
+      id: "1m",
+      name: "اشتراک ۱ ماهه",
+      priceLabel: "۴۹ هزار تومان",
+      note: "یک ماه دسترسی کامل به پخش و دانلود",
+    },
+  ];
+  const LOCK_ICON =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.4"/><path d="M8 10.5V7.8a4 4 0 018 0v2.7"/><circle cx="12" cy="15.6" r="1.3" fill="currentColor" stroke="none"/></svg>';
+
+  let subscribePlan = "3m";
+
+  function subscriptionUntil(user) {
+    if (!user) return 0;
+    const value = Date.parse(user.subUntil || "");
+    return Number.isNaN(value) ? 0 : value;
+  }
+
+  function hasActiveSubscription() {
+    const user = state.user;
+    if (!user) return false;
+    if (user.subUntil) return subscriptionUntil(user) > Date.now();
+    /* حساب‌های سرور فقط فیلد plan دارند */
+    return Boolean(user.plan && user.plan !== "free");
+  }
+
+  function canAccessPlayback() {
+    return hasActiveSubscription() || isAdmin();
+  }
+
+  function safeNextHash(value, allowSubscribe = false) {
+    const raw = String(value || "");
+    if (!raw || !raw.startsWith("#/")) return "";
+    if (!allowSubscribe && raw.startsWith("#/subscribe")) return "";
+    if (!/^#\/[A-Za-z0-9\-_/%?=&.#]*$/.test(raw)) return "";
+    return raw;
+  }
+
+  function subscribeHash(next = "") {
+    const clean = safeNextHash(next);
+    return clean ? `#/subscribe?next=${encodeURIComponent(clean)}` : "#/subscribe";
+  }
+
+  /* هر لینک/دکمهٔ پخش یا دانلود (data-sub-gate) برای مهمان و کاربر بدون اشتراک
+     به‌جای اجرا، صفحهٔ اشتراک را باز می‌کند. */
+  document.addEventListener(
+    "click",
+    (event) => {
+      const gate = event.target.closest("[data-sub-gate]");
+      if (!gate) return;
+      if (canAccessPlayback()) return;
+      event.preventDefault();
+      event.stopPropagation();
+      location.hash = subscribeHash(location.hash || "#/");
+    },
+    true
+  );
 
   /* امتیاز وزنی: آثار پرمخاطب بالاتر از عنوان‌های کم‌رأی با امتیاز ۱۰ می‌نشینند */
   function weightedRating(item) {
@@ -1040,13 +1107,164 @@ async function loadBrowsePage(reset) {
   }
 
   /* ---------- صفحه ورود و ثبت‌نام ---------- */
-  function renderAuth(mode) {
+  /* ---------- صفحهٔ اشتراک ---------- */
+  function renderSubscribe(params = new URLSearchParams()) {
+    const next = safeNextHash(params.get("next"));
+    const currentHash = location.hash || subscribeHash(next);
+    const user = state.user;
+
+    setMeta({
+      title: "خرید اشتراک",
+      description: "برای پخش یا دانلود فیلم باید اشتراک تهیه کنید.",
+      path: "/subscribe",
+    });
+
+    if (hasActiveSubscription()) {
+      let untilLabel = "";
+      const until = subscriptionUntil(user);
+      if (until) {
+        try {
+          untilLabel = new Intl.DateTimeFormat("fa-IR", {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+          }).format(new Date(until));
+        } catch (error) {
+          untilLabel = "";
+        }
+      }
+      const planInfo = SUBSCRIPTION_PLANS.find((plan) => plan.id === (user.subPlan || ""));
+      view.innerHTML = `
+        <div class="container subscribe-page">
+          <section class="subscribe-card subscribe-card--active">
+            <span class="subscribe-card__icon subscribe-card__icon--ok" aria-hidden="true">${ICONS.check}</span>
+            <h1>اشتراک شما فعال است</h1>
+            <p class="subscribe-lead">
+              ${planInfo ? `${esc(planInfo.name)} (${esc(planInfo.priceLabel)}) فعال است.` : "اشتراک شما فعال است."}
+              ${untilLabel ? `اعتبار تا <strong>${esc(untilLabel)}</strong>.` : ""}
+              حالا می‌توانی فیلم‌ها را پخش یا دانلود کنی.
+            </p>
+            <div class="subscribe-actions">
+              ${next ? `<a class="btn btn--primary btn--lg" href="${esc(next)}">${ICONS.play} بازگشت و تماشا</a>` : ""}
+              <a class="btn btn--ghost btn--lg" href="#/browse">گشتن در کتابخانه</a>
+              <a class="btn btn--ghost btn--lg" href="#/profile">پروفایل من</a>
+            </div>
+          </section>
+        </div>`;
+      return;
+    }
+
+    const plansHTML = SUBSCRIPTION_PLANS.map((plan) => {
+      const selected = plan.id === subscribePlan;
+      return `
+        <button class="plan-card ${selected ? "is-active" : ""}" type="button" role="radio" aria-checked="${selected}" data-plan="${plan.id}">
+          ${plan.best ? `<span class="plan-card__badge">به‌صرفه‌تر</span>` : ""}
+          <span class="plan-card__name">${esc(plan.name)}</span>
+          <strong class="plan-card__price">${esc(plan.priceLabel)}</strong>
+          <small class="plan-card__note">${esc(plan.note)}</small>
+          <span class="plan-card__check" aria-hidden="true">${ICONS.check}</span>
+        </button>`;
+    }).join("");
+
+    const backToSubscribe = encodeURIComponent(currentHash);
+    const authLinks = user
+      ? `<span class="subscribe-auth__who">وارد شده‌ای به‌عنوان <strong>${esc(user.name)}</strong></span>
+         <a class="btn btn--ghost" href="#/profile">${ICONS.user} پروفایل</a>
+         <button class="btn btn--ghost" type="button" data-logout>${ICONS.logout} خروج از حساب</button>`
+      : `<span class="subscribe-auth__who">برای خرید اشتراک وارد شو یا حساب بساز</span>
+         <a class="btn btn--ghost" href="#/login?next=${backToSubscribe}" data-sub-login>${ICONS.user} ورود</a>
+         <a class="btn btn--primary" href="#/signup?next=${backToSubscribe}" data-sub-signup>ثبت‌نام</a>`;
+
+    view.innerHTML = `
+      <div class="container subscribe-page">
+        <section class="subscribe-card">
+          <span class="subscribe-card__icon" aria-hidden="true">${LOCK_ICON}</span>
+          <h1>برای پخش یا دانلود فیلم باید اشتراک تهیه کنید</h1>
+          <p class="subscribe-lead">
+            گشتن در کتابخانه، دیدن صفحهٔ فیلم‌ها و لیست تماشا آزاد است؛ برای تماشا و دانلود، یکی از اشتراک‌های زیر را انتخاب کن.
+          </p>
+
+          <div class="plans" role="radiogroup" aria-label="انتخاب اشتراک">
+            ${plansHTML}
+          </div>
+
+          <div class="subscribe-buy-row">
+            <button class="btn btn--primary btn--lg subscribe-buy" type="button" data-subscribe-buy>خرید اشتراک</button>
+            <span class="subscribe-buy-note">فعال‌سازی فوری پس از خرید</span>
+          </div>
+          <p class="subscribe-msg" data-sub-msg role="alert" hidden></p>
+
+          <div class="subscribe-auth">
+            ${authLinks}
+          </div>
+          <p class="subscribe-note">
+            ${
+              API && API.mode === "remote"
+                ? "خرید اشتراک از طریق حساب کاربری شما در سرور ثبت می‌شود."
+                : "نسخهٔ نمایشی: با زدن «خرید اشتراک» اشتراک به‌صورت آزمایشی و بدون پرداخت واقعی فعال می‌شود."
+            }
+          </p>
+        </section>
+      </div>`;
+  }
+
+  /* انتخاب پلن و دکمهٔ خرید اشتراک */
+  document.addEventListener("click", async (event) => {
+    const planBtn = event.target.closest(".plan-card[data-plan]");
+    if (planBtn) {
+      subscribePlan = planBtn.dataset.plan;
+      $$(".plan-card").forEach((btn) => {
+        const on = btn.dataset.plan === subscribePlan;
+        btn.classList.toggle("is-active", on);
+        btn.setAttribute("aria-checked", String(on));
+      });
+      return;
+    }
+
+    const buyBtn = event.target.closest("[data-subscribe-buy]");
+    if (!buyBtn || buyBtn.disabled) return;
+    event.preventDefault();
+
+    const msg = $("[data-sub-msg]");
+    if (msg) {
+      msg.hidden = true;
+      msg.textContent = "";
+    }
+
+    if (!state.user) {
+      showToast("برای خرید اشتراک ابتدا وارد شو یا حساب بساز");
+      const back = location.hash || "#/subscribe";
+      location.hash = `#/signup?next=${encodeURIComponent(back)}`;
+      return;
+    }
+
+    const original = buyBtn.textContent;
+    buyBtn.disabled = true;
+    buyBtn.textContent = "کمی صبر…";
+    try {
+      const result = await API.subscribe(subscribePlan);
+      if (result && result.user) await applySession(result.user);
+      showToast("اشتراک فعال شد؛ حالا می‌توانی فیلم ببینی");
+      router();
+    } catch (error) {
+      if (msg) {
+        msg.hidden = false;
+        msg.textContent = error.message || "خرید اشتراک انجام نشد؛ دوباره تلاش کن.";
+      }
+      buyBtn.disabled = false;
+      buyBtn.textContent = original;
+    }
+  });
+
+  function renderAuth(mode, params = new URLSearchParams()) {
     if (!FEATURES.auth) {
       renderNotFound();
       return;
     }
 
     const signup = mode === "signup";
+    const next = safeNextHash(params && params.get ? params.get("next") : "", true);
+    const nextQuery = next ? `?next=${encodeURIComponent(next)}` : "";
 
     if (state.user) {
       view.innerHTML = `
@@ -1056,7 +1274,7 @@ async function loadBrowsePage(reset) {
             <h3>${esc(state.user.name)}، خوش آمدی</h3>
             <p>همین حالا وارد حساب شده‌ای. از پروفایل می‌توانی لیست تماشا و ادامهٔ تماشاها را ببینی.</p>
             <div class="auth-done__actions">
-              <a class="btn btn--primary" href="#/profile">رفتن به پروفایل</a>
+              <a class="btn btn--primary" href="${esc(next || "#/profile")}">${next ? "ادامه" : "رفتن به پروفایل"}</a>
               <button class="btn btn--ghost" type="button" data-logout">${ICONS.logout} خروج</button>
             </div>
           </div>
@@ -1083,6 +1301,7 @@ async function loadBrowsePage(reset) {
           </header>
 
           <form class="auth-form" data-auth="${signup ? "signup" : "login"}" novalidate>
+            <input type="hidden" name="next" value="${esc(next)}" />
             ${
               signup
                 ? `<label class="field">
@@ -1106,7 +1325,7 @@ async function loadBrowsePage(reset) {
           </form>
 
           <p class="auth-switch">
-            ${signup ? `حساب داری؟ <a href="#/login">وارد شو</a>` : `حساب نداری؟ <a href="#/signup">ساخت حساب</a>`}
+            ${signup ? `حساب داری؟ <a href="#/login${nextQuery}">وارد شو</a>` : `حساب نداری؟ <a href="#/signup${nextQuery}">ساخت حساب</a>`}
           </p>
 
           ${offlineNote}
@@ -1181,7 +1400,7 @@ async function loadBrowsePage(reset) {
               const minutes = Math.floor(entry.position / 60);
               const total = entry.duration ? Math.ceil(entry.duration / 60) : 0;
               return `
-                <a class="continue-card" href="#/watch/${item.id}">
+                <a class="continue-card" href="#/watch/${item.id}" data-sub-gate>
                   <span class="continue-card__poster" style="--c1:${item.colors[0]};--c2:${item.colors[1]}">${posterHTML(item)}</span>
                   <span class="continue-card__body">
                     <strong>${esc(item.title)}</strong>
@@ -1212,7 +1431,9 @@ async function loadBrowsePage(reset) {
               ${
                 user.role === "admin"
                   ? `<span class="pill pill--admin">${ICONS.settings} مدیر سایت</span>`
-                  : `<span class="pill pill--line">${user.plan === "free" ? "پلن رایگان" : esc(user.plan)}</span>`
+                  : hasActiveSubscription()
+                    ? `<span class="pill pill--line">${ICONS.check} اشتراک فعال</span>`
+                    : `<span class="pill pill--line">بدون اشتراک (رایگان)</span>`
               }
               <span class="pill pill--free">${API && API.mode === "remote" ? "متصل به سرور" : "حالت نمایشی"}</span>
             </div>
@@ -2032,6 +2253,13 @@ async function loadBrowsePage(reset) {
       return;
     }
 
+    /* پخش و دانلود فقط برای کاربران دارای اشتراک فعال */
+    if (!canAccessPlayback()) {
+      const suffix = params.toString() ? `?${params.toString()}` : "";
+      location.hash = subscribeHash(`#/watch/${item.id}${suffix}`);
+      return;
+    }
+
     const allEpisodes = item.type === "series" ? seriesEpisodes(item).filter(isPlayableEpisode) : [];
     const seasons = [...new Set(allEpisodes.map((entry) => Number(entry.season)))]
       .filter(Boolean)
@@ -2105,7 +2333,7 @@ async function loadBrowsePage(reset) {
                   </a>
                   ${
                     files.length
-                      ? `<a class="episode__dl" href="${esc(files[0].src)}" download target="_blank" rel="noopener" aria-label="دانلود ${esc(
+                      ? `<a class="episode__dl" href="${esc(files[0].src)}" download target="_blank" rel="noopener" data-sub-gate aria-label="دانلود ${esc(
                           episodeName(entry)
                         )}" title="دانلود">${ICONS.download}</a>`
                       : ""
@@ -2143,7 +2371,7 @@ async function loadBrowsePage(reset) {
                   ${downloadSources
                     .map(
                       (entry) =>
-                        `<a class="quality-bar__download" href="${esc(entry.src)}" download target="_blank" rel="noopener">${esc(
+                        `<a class="quality-bar__download" href="${esc(entry.src)}" download target="_blank" rel="noopener" data-sub-gate>${esc(
                           entry.label
                         )}${entry.size ? ` <small>${formatBytes(entry.size)}</small>` : ""}</a>`
                     )
@@ -2167,7 +2395,7 @@ async function loadBrowsePage(reset) {
             اگر دانلود هم به‌جای ویدیو یک صفحهٔ ورود یا فایل HTML ذخیره کرد، لینک مستقیم نیست و به ورود نیاز دارد.
           </p>
           <div class="player-shell__actions">
-            <a class="btn btn--primary" href="${esc(src)}" target="_blank" rel="noopener">${ICONS.download} باز کردن فایل</a>
+            <a class="btn btn--primary" href="${esc(src)}" target="_blank" rel="noopener" data-sub-gate>${ICONS.download} باز کردن فایل</a>
             ${
               isAdmin()
                 ? `<button class="btn btn--soft" type="button" data-quick-link="${item.id}">${ICONS.edit} ویرایش لینک‌ها</button>`
@@ -2591,7 +2819,7 @@ async function loadBrowsePage(reset) {
                             (entry) =>
                               `<a class="detail-episode" href="#/watch/${item.id}?s=${Number(
                                 entry.season
-                              )}&e=${Number(entry.episode)}">
+                              )}&e=${Number(entry.episode)}" data-sub-gate>
                                 <span class="detail-episode__num">${faNum(
                                   Number(entry.episode) || 1
                                 )}</span>
@@ -2659,14 +2887,14 @@ async function loadBrowsePage(reset) {
             <div class="detail-hero__actions">
               ${
                 canPlay
-                  ? `<a class="btn btn--primary btn--lg" href="#/watch/${item.id}">${ICONS.play} تماشا</a>`
+                  ? `<a class="btn btn--primary btn--lg" href="#/watch/${item.id}" data-sub-gate>${ICONS.play} تماشا</a>`
                   : item.magnet
                     ? ""
                     : isAdmin()
                       ? `<span class="btn btn--ghost btn--lg is-disabled" aria-disabled="true" title="برای این عنوان لینک پخش مستقیم ثبت نشده">${ICONS.play} پخش آنلاین ندارد</span>`
                       : `<span class="btn btn--ghost btn--lg is-disabled btn--soon" aria-disabled="true" title="این عنوان هنوز منبع پخش ندارد">${ICONS.clock} به‌زودی</span>`
               }
-              ${item.magnet ? `<a class="btn btn--primary btn--lg" href="${torrentHref(item)}" target="_blank" rel="noopener">${ICONS.play} پخش آنلاین با تورنت</a>` : ""} <button class="btn btn--ghost btn--lg" type="button" data-trailer="${item.id}">${ICONS.play} تریلر</button>
+              ${item.magnet ? `<a class="btn btn--primary btn--lg" href="${torrentHref(item)}" target="_blank" rel="noopener" data-sub-gate>${ICONS.play} پخش آنلاین با تورنت</a>` : ""} <button class="btn btn--ghost btn--lg" type="button" data-trailer="${item.id}">${ICONS.play} تریلر</button>
               ${
                 isAdmin()
                   ? `<button class="btn btn--ghost btn--lg" type="button" data-quick-link="${item.id}">${ICONS.edit} افزودن لینک</button>`
@@ -2678,7 +2906,7 @@ async function loadBrowsePage(reset) {
 
             ${
               progressFor(item.id)
-                ? `<a class="resume-note" href="#/watch/${item.id}">
+                ? `<a class="resume-note" href="#/watch/${item.id}" data-sub-gate>
                     <span class="resume-note__bar" aria-hidden="true"><i style="width:${progressPercent(progressFor(item.id))}%"></i></span>
                     <span>ادامهٔ تماشا از دقیقهٔ ${faNum(Math.floor(progressFor(item.id).position / 60))}</span>
                   </a>`
@@ -2815,10 +3043,12 @@ async function loadBrowsePage(reset) {
       renderDetail(parts[1] || "");
     } else if (parts[0] === "watch") {
       renderWatch(parts[1] || "", params);
+    } else if (parts[0] === "subscribe") {
+      renderSubscribe(params);
     } else if (parts[0] === "login") {
-      renderAuth("login");
+      renderAuth("login", params);
     } else if (parts[0] === "signup") {
-      renderAuth("signup");
+      renderAuth("signup", params);
     } else if (parts[0] === "profile") {
       renderProfile();
     } else if (parts[0] === "admin") {
@@ -3478,7 +3708,8 @@ async function loadBrowsePage(reset) {
           ? `حساب ${result.user.name} ساخته شد`
           : `${result.user.name}، خوش برگشتی`
       );
-      location.hash = "#/profile";
+      const nextTarget = safeNextHash(data.get("next"), true);
+      location.hash = nextTarget || "#/profile";
     } catch (error) {
       fail(error.message || "فرم تکمیل نشد؛ دوباره تلاش کن.");
     } finally {
