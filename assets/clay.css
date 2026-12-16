@@ -1194,24 +1194,14 @@ body:has(.hero-wrap) .scene__lantern {
 .scene__photo {
   position: absolute;
   inset: 0;
-  background-image: linear-gradient(rgba(3, 5, 9, 0.12), rgba(3, 5, 9, 0.26)), url("horror-bg.webp"); background-size: cover; background-position: center;
+  background-image: url("horror-bg.webp"); background-size: cover; background-position: center;
   background-repeat: no-repeat;
   filter: saturate(1.03) contrast(1.04);
 }
 
-.scene__photo::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(4, 6, 10, 0.38) 0%, rgba(4, 6, 10, 0.2) 16%, rgba(4, 6, 10, 0) 40%);
-}
+.scene__photo::before { content: none; }
 
-.scene__photo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(3, 5, 8, 0.3) 0%, rgba(3, 5, 8, 0.12) 26%, rgba(4, 6, 10, 0.16) 58%, rgba(4, 6, 10, 0.34) 82%, rgba(4, 6, 10, 0.58) 100%);
-}
+.scene__photo::after { content: none; }
 
 /* horror background on every dark-theme page */
 
