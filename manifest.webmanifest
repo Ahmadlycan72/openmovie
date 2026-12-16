@@ -15,7 +15,7 @@
     "entertainment",
     "video"
   ],
-  "icons": [
+  "icons": [{ "src": "assets/logo.webp", "sizes": "any", "type": "image/webp", "purpose": "any" },
     {
       "src": "assets/icon.svg",
       "sizes": "any",
