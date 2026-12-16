@@ -18,13 +18,7 @@
     linear-gradient(180deg, #f7f1e6 0%, #efe5d5 55%, #e6d9c5 100%);
 }
 
-[data-theme="light"] .scene__photo,
-[data-theme="light"] .scene__lampglow,
-[data-theme="light"] .scene__lampcore,
-[data-theme="light"] .scene__lantern,
-[data-theme="light"] .scene__vignette {
-  display: none !important;
-}
+[data-theme="light"] .scene__lampglow, [data-theme="light"] .scene__lampcore, [data-theme="light"] .scene__lantern, [data-theme="light"] .scene__vignette { display: none !important; } [data-theme="light"] .scene__photo { display: block; background-image: linear-gradient(rgba(247, 241, 230, 0.42), rgba(239, 229, 213, 0.58)), url("horror-bg.webp"); } [data-theme="light"] .scene__photo::before { background: linear-gradient(90deg, rgba(247, 241, 230, 0.55) 0%, rgba(247, 241, 230, 0.28) 18%, rgba(247, 241, 230, 0) 42%); } [data-theme="light"] .scene__photo::after { background: linear-gradient(180deg, rgba(247, 241, 230, 0.38) 0%, rgba(247, 241, 230, 0.1) 30%, rgba(239, 229, 213, 0.22) 68%, rgba(230, 217, 197, 0.72) 100%); }
 
 [data-theme="light"] body::before {
   background: none;
