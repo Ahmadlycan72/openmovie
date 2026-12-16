@@ -1,0 +1,578 @@
+/* ============================================================
+   openmovie — جلوهٔ سینمایی
+   هیروی تمام‌عرض با بک‌دراپ، کارت‌های تمیزتر، پوستر واقعی و
+   ردیف‌های مرتب. آخرین فایل CSS بارگذاری می‌شود.
+   ============================================================ */
+
+/* ---------- پوستر واقعی / جایگزین ---------- */
+.poster--real .poster__art,
+.poster--real .poster__bottom {
+  display: none;
+}
+
+.poster--real .poster__scene {
+  opacity: 1;
+}
+
+.poster--real .poster__img {
+  object-fit: cover;
+  object-position: center top;
+}
+
+.poster--real .poster__scene::after {
+  background: linear-gradient(
+    to top,
+    rgba(6, 7, 12, 0.62) 0%,
+    rgba(6, 7, 12, 0.12) 34%,
+    rgba(6, 7, 12, 0) 58%
+  );
+}
+
+/* جایگزین شیک برای عنوان بدون پوستر */
+.poster--art {
+  background:
+    radial-gradient(120% 90% at 82% 8%, color-mix(in srgb, var(--c1) 85%, #fff 6%), transparent 64%),
+    radial-gradient(95% 85% at 12% 98%, color-mix(in srgb, var(--c2) 88%, #000 8%), transparent 70%),
+    linear-gradient(160deg, #1e2433 0%, #0c0f18 100%);
+}
+
+.poster--art::before {
+  opacity: 1;
+}
+
+.poster--art .poster__art {
+  padding-top: 26px;
+}
+
+/* ---------- هیروی تمام‌عرض صفحهٔ اصلی ---------- */
+.cine-hero-wrap {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.cine-hero.hero {
+  display: grid;
+  width: 100%;
+  min-height: clamp(500px, 76vh, 780px);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #0a0c12;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.cine-hero .hero__slide {
+  grid-area: 1 / 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(500px, 76vh, 780px);
+  border-radius: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 95% at 84% 10%, color-mix(in srgb, var(--c1) 52%, transparent), transparent 70%),
+    radial-gradient(60% 85% at 10% 100%, color-mix(in srgb, var(--c2) 52%, transparent), transparent 70%),
+    linear-gradient(120deg, #090b11 0%, #131726 52%, #090b11 100%);
+}
+
+.cine-hero .hero__slide::before {
+  display: none;
+}
+
+.cine-hero .hero__backdrop {
+  position: absolute;
+  inset: -7%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cine-hero .hero__backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(30px) saturate(1.25) brightness(0.58);
+  transform: scale(1.2);
+  opacity: 0.9;
+}
+
+.cine-hero .hero__backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to left,
+      rgba(7, 9, 14, 0.97) 0%,
+      rgba(7, 9, 14, 0.86) 30%,
+      rgba(7, 9, 14, 0.32) 62%,
+      rgba(7, 9, 14, 0.45) 100%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(7, 9, 14, 0.98) 0%,
+      rgba(7, 9, 14, 0.12) 30%,
+      rgba(7, 9, 14, 0.12) 68%,
+      rgba(7, 9, 14, 0.8) 100%
+    );
+}
+
+.cine-hero .hero__inner {
+  position: relative;
+  z-index: 2;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 44px;
+  padding-block: 76px 100px;
+}
+
+.cine-hero .hero__info {
+  max-width: 640px;
+}
+
+.cine-hero .hero__title {
+  font-size: clamp(2.3rem, 4.8vw, 4rem);
+  line-height: 1.18;
+}
+
+.cine-hero .hero__desc {
+  max-width: 58ch;
+  font-size: 0.96rem;
+}
+
+.cine-hero .hero__actions {
+  margin-top: 28px;
+}
+
+.cine-hero .hero__poster {
+  width: min(300px, 100%);
+  justify-self: center;
+  transform: none;
+  animation: none;
+  transition: transform 0.55s var(--ease);
+}
+
+.cine-hero .hero__poster:hover {
+  transform: translateY(-6px) scale(1.02);
+}
+
+.cine-hero .hero__poster .poster {
+  border-radius: 22px;
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.cine-hero .hero__controls {
+  inset-inline: 24px;
+  bottom: 22px;
+}
+
+/* ---------- هیروی صفحهٔ اصلی — تم روشن ---------- */
+[data-theme="light"] .cine-hero.hero {
+  background: #f4ecdf;
+}
+
+[data-theme="light"] .cine-hero .hero__slide {
+  background:
+    radial-gradient(70% 95% at 84% 10%, color-mix(in srgb, var(--c1) 30%, transparent), transparent 70%),
+    radial-gradient(60% 85% at 10% 100%, color-mix(in srgb, var(--c2) 22%, transparent), transparent 70%),
+    linear-gradient(135deg, #fdf8ef 0%, #f2e8d7 58%, #eadbc4 100%);
+}
+
+[data-theme="light"] .cine-hero .hero__backdrop img {
+  filter: blur(32px) saturate(1.05) brightness(1.1);
+  opacity: 0.45;
+}
+
+[data-theme="light"] .cine-hero .hero__backdrop::after {
+  background:
+    linear-gradient(
+      to left,
+      rgba(250, 244, 233, 0.97) 0%,
+      rgba(250, 244, 233, 0.88) 32%,
+      rgba(250, 244, 233, 0.42) 64%,
+      rgba(250, 244, 233, 0.5) 100%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(244, 236, 223, 0.98) 0%,
+      rgba(244, 236, 223, 0.12) 32%,
+      rgba(244, 236, 223, 0.18) 72%,
+      rgba(244, 236, 223, 0.82) 100%
+    );
+}
+
+[data-theme="light"] .cine-hero .hero__arrow {
+  color: var(--text);
+  background: var(--surface);
+  border-color: rgba(44, 42, 39, 0.14);
+  box-shadow: 0 10px 20px -12px rgba(72, 58, 40, 0.45);
+}
+
+[data-theme="light"] .cine-hero .hero__dot::before {
+  background: rgba(44, 42, 39, 0.32);
+}
+
+[data-theme="light"] .cine-hero .hero__dot.is-active::before {
+  background: var(--accent);
+}
+
+[data-theme="light"] .cine-hero .hero__eyebrow {
+  border-color: rgba(196, 100, 60, 0.4);
+  background: rgba(196, 100, 60, 0.12);
+  color: #9a3d1c;
+}
+
+[data-theme="light"] .cine-hero .hero__rating {
+  color: #9a5b06;
+}
+
+[data-theme="light"] .cine-hero .hero__meta {
+  color: #4b4035;
+}
+
+[data-theme="light"] .cine-hero .hero__meta .sep {
+  background: rgba(44, 42, 39, 0.35);
+}
+
+[data-theme="light"] .cine-hero .hero__desc {
+  color: #4c4237;
+}
+
+[data-theme="light"] .cine-hero .hero__original {
+  color: var(--muted);
+}
+
+/* ---------- کارت‌های فیلم ---------- */
+.card--tile {
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform 0.35s var(--ease);
+}
+
+.card--tile .card__media {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  isolation: isolate;
+  transform: translateZ(0);
+  transition: transform 0.38s var(--ease), box-shadow 0.38s var(--ease);
+  box-shadow: 0 16px 30px -22px rgba(0, 0, 0, 0.75);
+}
+
+.card--tile .card__link {
+  display: block;
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.card--tile .poster {
+  border-radius: 18px;
+  transition: none;
+}
+
+.card--tile .poster__img {
+  transition: transform 0.75s var(--ease), filter 0.45s var(--ease);
+  will-change: transform;
+}
+
+.card--tile .poster__rating {
+  transition: transform 0.3s var(--ease);
+}
+
+.card--tile .poster__status {
+  transition: transform 0.3s var(--ease);
+}
+
+.card--tile .card__sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 18px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0) 42%,
+    rgba(255, 255, 255, 0.14) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+}
+
+.card--tile .card__play {
+  border-radius: 18px;
+}
+
+.card--tile .card__fav {
+  top: auto;
+  bottom: 10px;
+  inset-inline-end: 10px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.25s var(--ease), transform 0.25s var(--ease), background 0.2s;
+}
+
+.card--tile .card__body {
+  padding-top: 11px;
+  padding-inline: 2px;
+}
+
+.card--tile .card__title {
+  font-size: 0.94rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  transition: color 0.25s var(--ease);
+}
+
+.card--tile .card__meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 4px;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.card--tile .card__kind {
+  margin-inline-start: auto;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.64rem;
+  font-weight: 700;
+  flex: none;
+}
+
+/* افکت نگه‌داشتن موس / لمس */
+@media (hover: hover) and (pointer: fine) {
+  .card--tile:hover .card__media,
+  .card--tile:focus-within .card__media {
+    transform: translateY(-7px);
+    box-shadow: 0 30px 46px -24px rgba(0, 0, 0, 0.85);
+  }
+
+  .card--tile:hover .poster__img,
+  .card--tile:focus-within .poster__img {
+    transform: scale(1.07);
+  }
+
+  .card--tile:hover .card__sheen,
+  .card--tile:focus-within .card__sheen {
+    opacity: 1;
+  }
+
+  .card--tile:hover .card__fav,
+  .card--tile:focus-within .card__fav {
+    opacity: 1;
+    transform: none;
+  }
+
+  .card--tile:hover .card__title,
+  .card--tile:focus-within .card__title {
+    color: var(--accent);
+  }
+}
+
+.card--tile:active .card__media {
+  transform: translateY(-2px) scale(0.98);
+  transition-duration: 0.12s;
+}
+
+.card--tile:active .poster__img {
+  transform: scale(1.03);
+  transition-duration: 0.2s;
+}
+
+/* روی دستگاه‌های لمسی دکمهٔ قلب همیشه دیده شود */
+@media (hover: none) {
+  .card--tile .card__fav {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* تم روشن: سایه‌های نرم‌تر */
+[data-theme="light"] .card--tile .card__media {
+  box-shadow: 0 18px 30px -22px rgba(72, 58, 40, 0.55);
+}
+
+[data-theme="light"] .card--tile:hover .card__media,
+[data-theme="light"] .card--tile:focus-within .card__media {
+  box-shadow: 0 26px 40px -22px rgba(72, 58, 40, 0.6);
+}
+
+/* ---------- ردیف‌ها ---------- */
+.row__track {
+  gap: 18px;
+  padding: 8px 4px 20px;
+}
+
+.row__track > * {
+  flex: 0 0 188px;
+}
+
+.row__nav {
+  top: 38%;
+}
+
+/* ردیف برترین‌ها با تصویر واقعی */
+.topitem__thumb {
+  position: relative;
+  overflow: hidden;
+}
+
+.topitem__thumb img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: inherit;
+  display: block;
+}
+
+.topitem__thumb .topitem__letter {
+  position: relative;
+  z-index: 0;
+}
+
+/* ---------- بک‌دراپ صفحهٔ جزئیات ---------- */
+.detail-hero {
+  isolation: isolate;
+}
+
+.detail-hero__backdrop {
+  position: absolute;
+  inset: -8%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.detail-hero__backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(32px) saturate(1.25) brightness(0.55);
+  transform: scale(1.18);
+  opacity: 0.8;
+}
+
+.detail-hero__backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to left,
+      rgba(7, 9, 14, 0.94) 0%,
+      rgba(7, 9, 14, 0.82) 36%,
+      rgba(7, 9, 14, 0.55) 70%,
+      rgba(7, 9, 14, 0.5) 100%
+    ),
+    linear-gradient(0deg, rgba(7, 9, 14, 0.9) 0%, rgba(7, 9, 14, 0.1) 36%, rgba(7, 9, 14, 0.1) 70%, rgba(7, 9, 14, 0.6) 100%);
+}
+
+[data-theme="light"] .detail-hero__backdrop img {
+  filter: blur(32px) saturate(1.05) brightness(1.1);
+  opacity: 0.42;
+}
+
+[data-theme="light"] .detail-hero__backdrop::after {
+  background:
+    linear-gradient(
+      to left,
+      rgba(250, 244, 233, 0.97) 0%,
+      rgba(250, 244, 233, 0.86) 36%,
+      rgba(250, 244, 233, 0.5) 70%,
+      rgba(250, 244, 233, 0.55) 100%
+    ),
+    linear-gradient(0deg, rgba(244, 236, 223, 0.95) 0%, rgba(244, 236, 223, 0.12) 38%, rgba(244, 236, 223, 0.2) 72%, rgba(244, 236, 223, 0.8) 100%);
+}
+
+/* ---------- موبایل ---------- */
+@media (max-width: 900px) {
+  .cine-hero.hero,
+  .cine-hero .hero__slide {
+    min-height: min(74vh, 560px);
+  }
+
+  .cine-hero .hero__inner {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding-block: 46px 74px;
+  }
+
+  .cine-hero .hero__poster {
+    display: none;
+  }
+
+  .cine-hero .hero__title {
+    font-size: clamp(1.9rem, 8vw, 2.6rem);
+  }
+
+  .cine-hero .hero__desc {
+    -webkit-line-clamp: 2;
+    font-size: 0.84rem;
+  }
+
+  .cine-hero .hero__controls {
+    inset-inline: 14px;
+    bottom: 14px;
+  }
+
+  .cine-hero .hero__actions {
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  .cine-hero .hero__actions .btn {
+    padding: 10px 16px;
+    font-size: 0.82rem;
+  }
+
+  .row__track {
+    gap: 12px;
+    padding: 6px 2px 16px;
+    margin-inline: -18px;
+    padding-inline: 18px;
+    scroll-padding-inline: 18px;
+  }
+
+  .row__track > * {
+    flex: 0 0 140px;
+  }
+
+  .card--tile .card__title {
+    font-size: 0.82rem;
+  }
+
+  .card--tile .card__meta {
+    font-size: 0.68rem;
+    gap: 5px;
+  }
+
+  .card--tile .card__body {
+    padding-top: 8px;
+  }
+
+  .section {
+    padding-block: 26px;
+  }
+}
+
+@media (max-width: 460px) {
+  .row__track > * {
+    flex: 0 0 128px;
+  }
+
+  .card--tile .card__kind {
+    display: none;
+  }
+}

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "openmovie-catalog",
-  "generatedAt": "2026-12-16T15:20:59.746Z",
+  "generatedAt": "2026-12-16T15:38:56.323Z",
   "source": "server/data/openmovie.db",
   "total": 9794,
   "counts": {

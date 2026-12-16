@@ -141,7 +141,26 @@ function parseRow(row) {
 
   if (!out.synopsis) out.synopsis = "";
   if (!out.director) out.director = "";
-  if (!out.poster) out.poster = "";
+
+  /* پوستر: مسیر کش‌شدهٔ سرور (/api/poster/...) به نسخهٔ WebP استاتیک در
+     data/media/posters/ نگاشت می‌شود؛ نشانی TMDB هم برای پشتیبان نگه داشته می‌شود. */
+  const rawPoster = String(item.poster || "").trim();
+  out.poster = "";
+  if (rawPoster.startsWith("/api/poster/")) {
+    const base = path.basename(rawPoster.slice("/api/poster/".length));
+    const stem = base.replace(/\.[a-z0-9]+$/i, "");
+    if (stem) {
+      const rel = `data/media/posters/${stem.slice(0, 2).toLowerCase()}/${stem}.webp`;
+      if (fs.existsSync(path.join(ROOT, rel))) out.poster = rel;
+      out.posterTmdb = `https://image.tmdb.org/t/p/w342/${base}`;
+    }
+  } else if (/^https?:\/\//i.test(rawPoster)) {
+    out.poster = rawPoster;
+  } else if (rawPoster && fs.existsSync(path.join(ROOT, rawPoster))) {
+    out.poster = rawPoster;
+  }
+  if (!out.poster) delete out.posterTmdb;
+
   if (out.magnet != null && String(out.magnet).trim() === "") delete out.magnet;
 
   /* متن‌های فارسی با نیم‌فاصلهٔ درست */

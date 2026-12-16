@@ -321,14 +321,15 @@
     const status = `<span class="poster__status ${ready ? "poster__status--ready" : "poster__status--soon"}">${ready ? "قابل پخش" : "به‌زودی"}</span>`;
     const bottomStart = typeLabel(item);
     const bottomEnd = faYear(item.year);
+    const real = Boolean(item.poster);
 
     return `
-      <div class="poster" style="--c1:${item.colors[0]};--c2:${item.colors[1]}">
+      <div class="poster ${real ? "poster--real" : "poster--art"}" style="--c1:${item.colors[0]};--c2:${item.colors[1]}">
         ${badge}
         ${status}
         <div class="poster__scene" aria-hidden="true">${posterArtHTML(item)}${
-          item.poster
-            ? `<img class="poster__img" src="${esc(item.poster)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" />`
+          real
+            ? `<img class="poster__img" src="${esc(item.poster)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('.poster').classList.remove('poster--real');this.remove()" />`
             : ""
         }</div>
         <div class="poster__art">
@@ -344,15 +345,17 @@
 
   function cardHTML(item, index = 0) {
     const isFavorite = state.favorites.has(item.id);
-    const meta = `<span>${faYear(item.year)}</span>
+    const ready = isPlayable(item);
+    const meta = `<span class="card__year">${faYear(item.year)}</span>
             <span class="dot"></span>
-            <span>${esc(item.genres[0])}</span>`;
+            <span class="card__genre">${esc((item.genres || [])[0] || "")}</span>
+            <span class="card__kind">${typeLabel(item)}</span>`;
     return `
-      <article class="card" data-card-id="${item.id}" style="animation-delay:${Math.min(index * 35, 350)}ms">
+      <article class="card card--tile" data-card-id="${item.id}" style="animation-delay:${Math.min(index * 35, 350)}ms">
         <div class="card__media">
-          <a class="card__link" href="#/title/${item.id}">
+          <a class="card__link" href="#/title/${item.id}" aria-label="${esc(item.title)}">
             ${posterHTML(item)}
-            <span class="card__play" aria-hidden="true"><span>${ICONS.play}</span></span>
+            ${ready ? `<span class="card__play" aria-hidden="true"><span>${ICONS.play}</span></span>` : `<span class="card__sheen" aria-hidden="true"></span>`}
           </a>
           <button class="card__fav ${isFavorite ? "is-active" : ""}" type="button" data-fav="${item.id}" aria-pressed="${isFavorite}" aria-label="${isFavorite ? "حذف از لیست من" : "افزودن به لیست من"}">
             ${ICONS.heartLine}
@@ -413,6 +416,24 @@
   /* پخش فقط وقتی ممکن است که مگنت (تورنت) ثبت شده باشد */
   const isPlayable = (item) => Boolean(item && String(item.magnet || "").trim());
 
+  /* آدرس پخش‌کنندهٔ تورنت (برای عنوان‌های دارای magnet) */
+  const TORRENT_PLAYER = "https://ahmadlycan72.github.io/openmovie-torrent/";
+  function torrentHref(item) {
+    return `${TORRENT_PLAYER}?magnet=${encodeURIComponent(item.magnet)}&title=${encodeURIComponent(item.original || item.title)}`;
+  }
+
+  /* دکمهٔ اصلی «پخش»: پخش مستقیم، وگرنه تورنت، وگرنه «به‌زودی» غیرفعال */
+  function playActionHTML(item, extraClass = "") {
+    const cls = `btn btn--primary btn--lg ${extraClass}`.trim();
+    if (hasPlayableMedia(item)) {
+      return `<a class="${cls}" href="#/watch/${item.id}">${ICONS.play} پخش</a>`;
+    }
+    if (isPlayable(item)) {
+      return `<a class="${cls}" href="${torrentHref(item)}" target="_blank" rel="noopener">${ICONS.play} پخش</a>`;
+    }
+    return `<span class="${cls} is-disabled" aria-disabled="true" title="این عنوان هنوز منبع پخش ندارد">${ICONS.play} به‌زودی</span>`;
+  }
+
   /* امتیاز وزنی: آثار پرمخاطب بالاتر از عنوان‌های کم‌رأی با امتیاز ۱۰ می‌نشینند */
   function weightedRating(item) {
     const rating = Number(item && item.rating) || 0;
@@ -470,24 +491,38 @@
       const topPicks = sortItems(pool, "rating").slice(0, 5);
       featured = topPicks.length ? topPicks : sortItems(picks, "rating").slice(0, 3);
     }
-    const newestRail = state.homeNewest && state.homeNewest.movies.length
-      ? state.homeNewest.movies.filter(isBestPick)
-      : sortItems(picks.filter((item) => item.type === "movie"), "newest");
-    const newMovies = newestRail.slice(0, 8);
-    const topSeries = sortItems(picks.filter((item) => item.type === "series"), "rating").slice(0, 8);
-    const top = sortItems(picks, "rating").slice(0, 6);
+    featured = featured.slice(0, 5);
+
+    /* ردیف‌ها بدون تکرار: هر عنوان فقط یک بار در صفحهٔ اصلی دیده می‌شود */
+    const used = new Set(featured.map((item) => item.id));
+    const take = (list, count) => {
+      const out = [];
+      for (const item of list) {
+        if (out.length >= count) break;
+        if (!item || used.has(item.id)) continue;
+        used.add(item.id);
+        out.push(item);
+      }
+      return out;
+    };
+
+    const newestSource =
+      state.homeNewest && state.homeNewest.movies.length
+        ? state.homeNewest.movies.filter(isBestPick)
+        : sortItems(picks.filter((item) => item.type === "movie"), "newest");
+    const newMovies = take(newestSource, 12);
+    const topSeries = take(sortItems(picks.filter((item) => item.type === "series"), "rating"), 12);
+    const top = take(sortItems(picks, "rating"), 8);
 
     const slides = featured
       .map(
         (item, index) => `
         <div class="hero__slide ${index === 0 ? "is-active" : ""}" data-slide="${index}" aria-hidden="${index === 0 ? "false" : "true"}" style="--c1:${item.colors[0]};--c2:${item.colors[1]}">
-          <div class="hero__lamp" aria-hidden="true">
-            <span class="hero__lamp-cord"></span>
-            <span class="hero__lamp-shade"></span>
-            <span class="hero__lamp-halo"></span>
-            <span class="hero__lamp-bulb"></span>
-            <span class="hero__lamp-beam"></span>
-          </div>
+          <div class="hero__backdrop" aria-hidden="true">${
+            item.poster
+              ? `<img src="${esc(item.poster)}" alt="" loading="${index === 0 ? "eager" : "lazy"}" decoding="async" fetchpriority="${index === 0 ? "high" : "low"}" onerror="this.remove()" />`
+              : ""
+          }</div>
           <div class="container hero__inner">
             <div class="hero__info">
               <span class="hero__eyebrow">${ICONS.star} پیشنهاد ویژه openmovie</span>
@@ -504,7 +539,8 @@
               </div>
               <p class="hero__desc">${esc(item.synopsis)}</p>
               <div class="hero__actions">
-                <a class="btn btn--primary btn--lg" href="#/title/${item.id}">${ICONS.play} جزئیات و اطلاعات</a>
+                ${playActionHTML(item, "hero__play")}
+                <a class="btn btn--ghost btn--lg" href="#/title/${item.id}">${ICONS.film} جزئیات</a>
                 ${favButtonHTML(item, "btn--ghost btn--lg")}
               </div>
             </div>
@@ -523,11 +559,28 @@
       )
       .join("");
 
+    const topItemsHTML = top
+      .map(
+        (item, index) => `
+              <a class="topitem" href="#/title/${item.id}">
+                <span class="topitem__rank">${faNum(index + 1)}</span>
+                <span class="topitem__thumb" style="--c1:${item.colors[0]};--c2:${item.colors[1]}">
+                  ${item.poster ? `<img src="${esc(item.poster)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" />` : ""}
+                  <span class="topitem__letter">${esc(item.title.charAt(0))}</span>
+                </span>
+                <div class="topitem__info">
+                  <h3>${esc(item.title)}</h3>
+                  <span class="topitem__meta">${faYear(item.year)} • ${typeLabel(item)}<span class="topitem__rating">${ICONS.star}${faRating(item.rating)}</span></span>
+                </div>
+              </a>`
+      )
+      .join("");
+
     view.innerHTML = `
       <h1 class="sr-only">openmovie — فیلم و سریال</h1>
 
-      <div class="container hero-wrap">
-        <section class="hero" id="hero" aria-roledescription="اسلایدر" aria-label="پیشنهاد‌های ویژه">
+      <div class="hero-wrap cine-hero-wrap">
+        <section class="hero cine-hero" id="hero" aria-roledescription="اسلایدر" aria-label="پیشنهاد‌های ویژه">
           ${slides}
           <div class="hero__controls">
             <div class="hero__dots" role="group" aria-label="انتخاب اسلاید">${dots}</div>
@@ -553,7 +606,9 @@
         href: "#/browse?type=series",
       })}
 
-      <section class="section">
+      ${
+        top.length
+          ? `<section class="section">
         <div class="container">
           <div class="section__head">
             <div>
@@ -563,22 +618,12 @@
             <a class="section__link" href="#/browse?sort=rating">مشاهده همه ${ICONS.arrowLeft}</a>
           </div>
           <div class="toplist">
-            ${top
-              .map(
-                (item, index) => `
-              <a class="topitem" href="#/title/${item.id}">
-                <span class="topitem__rank">${faNum(index + 1)}</span>
-                <span class="topitem__thumb" style="--c1:${item.colors[0]};--c2:${item.colors[1]}">${esc(item.title.charAt(0))}</span>
-                <div class="topitem__info">
-                  <h3>${esc(item.title)}</h3>
-                  <span class="topitem__meta">${faYear(item.year)} • ${typeLabel(item)}<span class="topitem__rating">${ICONS.star}${faRating(item.rating)}</span></span>
-                </div>
-              </a>`
-              )
-              .join("")}
+            ${topItemsHTML}
           </div>
         </div>
-      </section>
+      </section>`
+          : ""
+      }
 
       <section class="section">
         <div class="container">
@@ -638,15 +683,32 @@
 
     const start = () => {
       if (reduceMotion) return;
-      if (
-        window.matchMedia("(max-width: 900px)").matches ||
-        /Telegram|Android.*Mobile|iPhone|iPad/i.test(navigator.userAgent)
-      ) {
-        return;
-      }
       stop();
       heroTimer = setInterval(() => show(index + 1), 7000);
     };
+
+    /* کشیدن انگشت روی هیرو در موبایل: چپ = بعدی، راست = قبلی */
+    let touchX = null;
+    hero.addEventListener(
+      "touchstart",
+      (event) => {
+        if (event.touches.length !== 1) return;
+        touchX = event.touches[0].clientX;
+      },
+      { passive: true }
+    );
+    hero.addEventListener(
+      "touchend",
+      (event) => {
+        if (touchX == null) return;
+        const dx = event.changedTouches[0].clientX - touchX;
+        touchX = null;
+        if (Math.abs(dx) < 48) return;
+        show(index + (dx < 0 ? 1 : -1));
+        restart();
+      },
+      { passive: true }
+    );
 
     const restart = () => {
       stop();
@@ -2552,6 +2614,11 @@ async function loadBrowsePage(reset) {
 
     view.innerHTML = `
       <section class="detail-hero" style="--c1:${item.colors[0]};--c2:${item.colors[1]}">
+        ${
+          item.poster
+            ? `<div class="detail-hero__backdrop" aria-hidden="true"><img src="${esc(item.poster)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" /></div>`
+            : ""
+        }
         <div class="container detail-hero__inner">
           <div class="detail-hero__poster">
             ${posterHTML(item)}
@@ -2596,7 +2663,7 @@ async function loadBrowsePage(reset) {
                       ? `<span class="btn btn--ghost btn--lg is-disabled" aria-disabled="true" title="برای این عنوان لینک پخش مستقیم ثبت نشده">${ICONS.play} پخش آنلاین ندارد</span>`
                       : `<span class="btn btn--ghost btn--lg is-disabled btn--soon" aria-disabled="true" title="این عنوان هنوز منبع پخش ندارد">${ICONS.clock} به‌زودی</span>`
               }
-              ${item.magnet ? `<a class="btn btn--primary btn--lg" href="https://ahmadlycan72.github.io/openmovie-torrent/?magnet=${encodeURIComponent(item.magnet)}&title=${encodeURIComponent(item.original || item.title)}" target="_blank" rel="noopener">${ICONS.play} پخش آنلاین با تورنت</a>` : ""} <button class="btn btn--ghost btn--lg" type="button" data-trailer="${item.id}">${ICONS.play} تریلر</button>
+              ${item.magnet ? `<a class="btn btn--primary btn--lg" href="${torrentHref(item)}" target="_blank" rel="noopener">${ICONS.play} پخش آنلاین با تورنت</a>` : ""} <button class="btn btn--ghost btn--lg" type="button" data-trailer="${item.id}">${ICONS.play} تریلر</button>
               ${
                 isAdmin()
                   ? `<button class="btn btn--ghost btn--lg" type="button" data-quick-link="${item.id}">${ICONS.edit} افزودن لینک</button>`
