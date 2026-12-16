@@ -1210,14 +1210,7 @@ body:has(.hero-wrap) .scene__lantern {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(3, 5, 8, 0.62) 0%,
-    rgba(3, 5, 8, 0.42) 26%,
-    rgba(4, 6, 10, 0.5) 58%,
-    rgba(4, 6, 10, 0.78) 82%,
-    rgba(4, 6, 10, 0.96) 100%
-  );
+  background: linear-gradient(180deg, rgba(3, 5, 8, 0.3) 0%, rgba(3, 5, 8, 0.12) 26%, rgba(4, 6, 10, 0.16) 58%, rgba(4, 6, 10, 0.34) 82%, rgba(4, 6, 10, 0.58) 100%);
 }
 
 /* horror background on every dark-theme page */
