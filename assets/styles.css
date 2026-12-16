@@ -3979,7 +3979,7 @@ body::after {
   pointer-events: none;
 }
 
-/* لوگوی OpenMovie */ .brand{gap:12px}.brand .brand__logo{width:44px;height:44px;flex:0 0 44px;display:block;object-fit:cover;object-position:center;border-radius:12px;background:#050505;box-shadow:0 0 0 1px rgba(255,176,46,.35),0 10px 24px -12px rgba(0,0,0,.85);overflow:hidden;transition:transform .35s var(--ease),box-shadow .35s var(--ease)}.brand:hover .brand__logo{transform:translateY(-1px);box-shadow:0 0 0 1px rgba(255,176,46,.55),0 14px 28px -12px rgba(0,0,0,.9)}@media (max-width:460px){.brand{gap:9px}.brand .brand__logo{width:38px;height:38px;flex-basis:38px;border-radius:10px}}
+/* لوگوی OpenMovie */ .brand{gap:12px}.brand .brand__logo{width:44px;height:44px;flex:0 0 44px;display:block;object-fit:cover;object-position:center;border-radius:12px;background:#050505;box-shadow:0 0 0 1px rgba(255,176,46,.35),0 10px 24px -12px rgba(0,0,0,.85);overflow:hidden;transition:transform .35s var(--ease),box-shadow .35s var(--ease)}.brand:hover .brand__logo{transform:translateY(-1px);box-shadow:0 0 0 1px rgba(255,176,46,.55),0 14px 28px -12px rgba(0,0,0,.9)}.footer__brand .brand{justify-content:flex-start;width:fit-content}.footer__brand .brand__text{align-items:flex-start;text-align:right}@media (max-width:460px){.brand{gap:9px}.brand .brand__logo{width:38px;height:38px;flex-basis:38px;border-radius:10px}}
 .brand__logo {
   width: 44px;
   height: 44px;
