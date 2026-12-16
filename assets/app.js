@@ -2531,7 +2531,7 @@ async function loadBrowsePage(reset) {
                     ? `<span class="btn btn--ghost btn--lg is-disabled" aria-disabled="true" title="برای این عنوان لینک پخش مستقیم ثبت نشده">${ICONS.play} پخش آنلاین ندارد</span>`
                     : ""
               }
-              <button class="btn btn--ghost btn--lg" type="button" data-trailer="${item.id}">${ICONS.play} تریلر</button>
+              ${item.magnet ? `<a class="btn btn--primary btn--lg" href="https://ahmadlycan72.github.io/openmovie-torrent/?magnet=${encodeURIComponent(item.magnet)}&title=${encodeURIComponent(item.original || item.title)}" target="_blank" rel="noopener">${ICONS.play} پخش آنلاین با تورنت</a>` : ""} <button class="btn btn--ghost btn--lg" type="button" data-trailer="${item.id}">${ICONS.play} تریلر</button>
               ${
                 isAdmin()
                   ? `<button class="btn btn--ghost btn--lg" type="button" data-quick-link="${item.id}">${ICONS.edit} افزودن لینک</button>`
