@@ -1107,6 +1107,85 @@ async function loadBrowsePage(reset) {
     }
   }
 
+  /* ---------- دانلود اپ اندروید ---------- */
+  const APP_RELEASE = Object.assign(
+    {
+      versionName: "1.0.2",
+      versionCode: 2,
+      sizeLabel: "۷۴۲ کیلوبایت",
+      apkUrl: "https://github.com/Ahmadlycan72/openmovie-app/releases/latest/download/OpenMovie.apk",
+      releaseUrl: "https://github.com/Ahmadlycan72/openmovie-app/releases/latest",
+      pageUrl: "https://github.com/Ahmadlycan72/openmovie-app",
+    },
+    window.OpenMovieAppRelease || {}
+  );
+
+  const APP_INSTALL_GUIDE =
+    "بعد از دانلود، فایل را باز کنید؛ اگر گوشی اجازه نصب از مرورگر خواست، اجازه بدهید.";
+
+  const APP_DL_ICON =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9.5h10a1 1 0 0 1 1 1V17a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-6.5a1 1 0 0 1 1-1z"/><path d="M8.5 6.2 7.2 4.3M15.5 6.2l1.3-1.9"/><path d="M8.7 9.5a3.3 3.3 0 0 1 6.6 0"/><path d="M4 12.5v4M20 12.5v4"/><path d="M9.5 19v2.2M14.5 19v2.2"/></svg>';
+
+  const APP_DOWNLOAD_ICON =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg>';
+
+  function appFaDigits(value = "") {
+    return String(value).replace(/[0-9]/g, (digit) => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]);
+  }
+
+  function isAndroidDevice() {
+    try {
+      return /android/i.test(navigator.userAgent || "");
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function appDownloadHTML(variant = "page") {
+    const release = APP_RELEASE;
+    const version = appFaDigits(release.versionName);
+    const size = esc(release.sizeLabel || "");
+    const android = isAndroidDevice();
+    const isFooter = variant === "footer";
+    const classes = ["app-dl", isFooter ? "app-dl--footer" : "app-dl--page"];
+    if (!android) classes.push("app-dl--other");
+
+    if (!android) {
+      return `
+        <section class="${classes.join(" ")}" aria-label="نسخهٔ اندروید">
+          <div class="app-dl__head">
+            <span class="app-dl__icon app-dl__icon--other" aria-hidden="true">${APP_DL_ICON}</span>
+            <div class="app-dl__info">
+              <h3 class="app-dl__title">نسخهٔ اندروید</h3>
+              <p class="app-dl__meta">اپ OpenMovie مخصوص گوشی‌های اندروید است. برای دانلود نسخهٔ ${version}، صفحه را روی گوشی اندروید باز کن.</p>
+            </div>
+          </div>
+        </section>`;
+    }
+
+    return `
+      <section class="${classes.join(" ")}" aria-label="دانلود اپ اندروید">
+        <div class="app-dl__head">
+          <span class="app-dl__icon" aria-hidden="true">${APP_DL_ICON}</span>
+          <div class="app-dl__info">
+            <h3 class="app-dl__title">دانلود اپ اندروید</h3>
+            <p class="app-dl__meta">
+              <span>نسخهٔ <strong>${version}</strong></span>
+              ${size ? `<span>حجم <strong>${size}</strong></span>` : ""}
+              <span>اندروید ۷ به بالا</span>
+            </p>
+          </div>
+          <a class="app-dl__btn" href="${esc(release.apkUrl)}" download rel="noopener noreferrer">${APP_DOWNLOAD_ICON}<span>دانلود APK</span></a>
+        </div>
+        <p class="app-dl__guide"><strong>راهنمای نصب:</strong> ${esc(APP_INSTALL_GUIDE)}</p>
+      </section>`;
+  }
+
+  function renderFooterApp() {
+    const host = $("#footer-app");
+    if (host) host.innerHTML = appDownloadHTML("footer");
+  }
+
   /* ---------- صفحه ورود و ثبت‌نام ---------- */
   /* ---------- صفحهٔ اشتراک ---------- */
   function renderSubscribe(params = new URLSearchParams()) {
@@ -1151,6 +1230,7 @@ async function loadBrowsePage(reset) {
               <a class="btn btn--ghost btn--lg" href="#/profile">پروفایل من</a>
             </div>
           </section>
+          ${appDownloadHTML("page")}
         </div>`;
       return;
     }
@@ -1206,6 +1286,7 @@ async function loadBrowsePage(reset) {
             }
           </p>
         </section>
+        ${appDownloadHTML("page")}
       </div>`;
   }
 
@@ -1371,6 +1452,7 @@ async function loadBrowsePage(reset) {
               <a class="btn btn--ghost" href="#/signup">ساخت حساب</a>
             </div>
           </div>
+          ${appDownloadHTML("page")}
         </div>`;
       setMeta({ title: "پروفایل", path: "/profile" });
       return;
@@ -1484,6 +1566,8 @@ async function loadBrowsePage(reset) {
                 </div>`
           }
         </section>
+
+        ${appDownloadHTML("page")}
       </div>`;
 
     setMeta({
@@ -3376,7 +3460,7 @@ async function loadBrowsePage(reset) {
 
     const share = event.target.closest("[data-share]");
     if (share) {
-      const link = `${location.origin}/t/${encodeURIComponent(share.dataset.share)}`;
+      const link = `${location.origin}${location.pathname}#/title/${encodeURIComponent(share.dataset.share)}`;
       const done = () => showToast("لینک اشتراک‌گذاری کپی شد.");
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(link).then(done).catch(() => {
@@ -3921,6 +4005,7 @@ async function loadBrowsePage(reset) {
   /* ---------- شروع ---------- */
   async function boot() {
     applyTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+    renderFooterApp();
     renderAccount();
     updateFavCount();
     setupSearch();
