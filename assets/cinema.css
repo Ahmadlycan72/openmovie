@@ -704,3 +704,21 @@
 [data-theme="light"] .hero .hero__inner::before {
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
 }
+
+/* ---------- promo sticker ---------- */
+.promo-sticker{position:fixed;left:20px;bottom:20px;z-index:9000;width:min(320px,calc(100vw - 32px));transform:rotate(-3deg);transition:transform .3s ease;filter:drop-shadow(0 18px 28px rgba(0,0,0,.45))}
+.promo-sticker:hover{transform:rotate(-1.5deg) translateY(-3px)}
+.promo-sticker__link{position:relative;display:flex;align-items:center;gap:12px;padding:16px 18px 16px 46px;border-radius:18px 18px 18px 6px;background:linear-gradient(135deg,#ffe9a8 0%,#f5c542 34%,#d99a16 68%,#b97a08 100%);color:#2b1a00;text-decoration:none;border:1px solid rgba(255,244,196,.95);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(122,72,0,.35);overflow:hidden;animation:promo-in .7s cubic-bezier(.2,1.4,.3,1) .8s both}
+.promo-sticker__link::before{content:"";position:absolute;inset:7px;border:1.5px dashed rgba(90,52,0,.45);border-radius:12px 12px 12px 4px;pointer-events:none}
+.promo-sticker__link::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 62%);transform:translateX(-130%);animation:promo-shine 4.5s ease-in-out 1.6s infinite;pointer-events:none}
+.promo-sticker__icon{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 28%,#ff5a6e,#e11d3c 52%,#8f0f26 100%);color:#ffe9a8;box-shadow:0 6px 14px rgba(122,10,32,.4),inset 0 1px 0 rgba(255,255,255,.5)}
+.promo-sticker__icon svg{width:24px;height:24px}
+.promo-sticker__text{font-weight:900;font-size:1.02rem;line-height:1.7}
+.promo-sticker__close{position:absolute;top:6px;left:6px;z-index:2;width:28px;height:28px;padding:0;border:1px solid rgba(255,233,168,.65);border-radius:50%;background:rgba(43,26,0,.88);color:#ffe9a8;font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.promo-sticker__close:hover{background:#2b1a00}
+.promo-sticker__link:focus-visible,.promo-sticker__close:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[data-theme="light"] .promo-sticker{filter:drop-shadow(0 16px 24px rgba(72,58,40,.38))}
+@keyframes promo-in{from{opacity:0;transform:translateY(24px) rotate(-5deg) scale(.92)}to{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
+@keyframes promo-shine{0%,55%{transform:translateX(-130%)}85%,100%{transform:translateX(130%)}}
+@media (max-width:640px){.promo-sticker{left:12px;bottom:12px;width:min(272px,calc(100vw - 24px))}.promo-sticker__link{gap:10px;padding:12px 14px 12px 42px}.promo-sticker__icon{width:38px;height:38px}.promo-sticker__icon svg{width:20px;height:20px}.promo-sticker__text{font-size:.9rem;line-height:1.65}}
+@media (prefers-reduced-motion:reduce){.promo-sticker__link,.promo-sticker__link::after{animation:none}.promo-sticker{transition:none}}
