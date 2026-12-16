@@ -3969,5 +3969,4 @@ async function loadBrowsePage(reset) {
     registerServiceWorker();
   }
 
-  boot();
-})();
+  function initPromoSticker(){const sticker=$("#promo-sticker");if(!sticker)return;try{if(sessionStorage.getItem("openmovie:promo-dismissed")==="1"){sticker.remove();return;}}catch(error){}const close=$(".promo-sticker__close",sticker);if(close)close.addEventListener("click",(event)=>{event.preventDefault();event.stopPropagation();sticker.remove();try{sessionStorage.setItem("openmovie:promo-dismissed","1");}catch(error){}});} initPromoSticker(); boot(); })();
