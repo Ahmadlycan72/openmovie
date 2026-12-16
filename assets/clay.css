@@ -1163,7 +1163,7 @@ body:has(.hero-wrap) .scene__lantern {
 @media (max-width: 900px) {
   .scene__photo {
     background-size: cover;
-    background-position: 82% -120px;
+    background-position: center;
   }
   .hero-wrap {
     max-width: 100%;
@@ -1194,9 +1194,7 @@ body:has(.hero-wrap) .scene__lantern {
 .scene__photo {
   position: absolute;
   inset: 0;
-  background-image: url("scene-alley-3.jpg");
-  background-size: auto 100%;
-  background-position: right top;
+  background-image: linear-gradient(rgba(3, 5, 9, 0.48), rgba(3, 5, 9, 0.68)), url("horror-bg.webp"); background-size: cover; background-position: center;
   background-repeat: no-repeat;
   filter: saturate(1.03) contrast(1.04);
 }
@@ -1227,10 +1225,7 @@ body:has(.hero-wrap) .scene__lantern {
   );
 }
 
-/* در صفحات داخلی، عکس محو و تاریک می‌شود تا متن خوانا بماند */
-body:not(.is-home) .scene__photo {
-  display: none;
-}
+/* horror background on every dark-theme page */
 
 body:not(.is-home) .scene__lampglow,
 body:not(.is-home) .scene__lampcore {
