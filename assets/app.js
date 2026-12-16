@@ -585,11 +585,13 @@
       .map(
         (item, index) => `
         <div class="hero__slide ${index === 0 ? "is-active" : ""}" data-slide="${index}" aria-hidden="${index === 0 ? "false" : "true"}" style="--c1:${item.colors[0]};--c2:${item.colors[1]}">
-          <div class="hero__backdrop" aria-hidden="true">${
-            item.poster
-              ? `<img src="${esc(item.poster)}" alt="" loading="${index === 0 ? "eager" : "lazy"}" decoding="async" fetchpriority="${index === 0 ? "high" : "low"}" onerror="this.remove()" />`
-              : ""
-          }</div>
+          <div class="hero__lamp" aria-hidden="true">
+            <span class="hero__lamp-cord"></span>
+            <span class="hero__lamp-shade"></span>
+            <span class="hero__lamp-halo"></span>
+            <span class="hero__lamp-bulb"></span>
+            <span class="hero__lamp-beam"></span>
+          </div>
           <div class="container hero__inner">
             <div class="hero__info">
               <span class="hero__eyebrow">${ICONS.star} پیشنهاد ویژه openmovie</span>
@@ -608,7 +610,6 @@
               <div class="hero__actions">
                 ${playActionHTML(item, "hero__play")}
                 <a class="btn btn--ghost btn--lg" href="#/title/${item.id}">${ICONS.film} جزئیات</a>
-                ${favButtonHTML(item, "btn--ghost btn--lg")}
               </div>
             </div>
             <a class="hero__poster" href="#/title/${item.id}" tabindex="-1" aria-hidden="true">
@@ -649,8 +650,8 @@
     view.innerHTML = `
       <h1 class="sr-only">openmovie — فیلم و سریال</h1>
 
-      <div class="hero-wrap cine-hero-wrap">
-        <section class="hero cine-hero" id="hero" aria-roledescription="اسلایدر" aria-label="پیشنهاد‌های ویژه">
+      <div class="container hero-wrap">
+        <section class="hero" id="hero" aria-roledescription="اسلایدر" aria-label="پیشنهاد‌های ویژه">
           ${slides}
           <div class="hero__controls">
             <div class="hero__dots" role="group" aria-label="انتخاب اسلاید">${dots}</div>
