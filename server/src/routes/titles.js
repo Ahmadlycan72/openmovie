@@ -62,6 +62,7 @@ router.get("/", (req, res) => {
   }
 
   if (genre) items = items.filter((item) => (item.genres || []).includes(String(genre)));
+  if (req.query.playable) items = items.filter((item) => Boolean(item.magnet && String(item.magnet).trim()));
   if (q) items = items.filter((item) => matches(item, q));
 
   items = sortItems(items, sort);

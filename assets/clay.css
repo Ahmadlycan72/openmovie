@@ -1293,3 +1293,65 @@ body:not(.is-home) .scene__lampcore {
     transition: none;
   }
 }
+
+
+/* ---------- وضعیت پخش (به‌زودی / قابل پخش) ---------- */
+.poster__status {
+  position: absolute;
+  top: 9px;
+  inset-inline-end: 9px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1.7;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+.poster__status--soon {
+  background: rgba(7, 8, 12, 0.62);
+  color: #f0e9dc;
+}
+.poster__status--ready {
+  background: linear-gradient(135deg, #15803d, #22a05a);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.pill--status {
+  font-weight: 800;
+  box-shadow: none;
+}
+.pill--soon {
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.pill--ready {
+  background: linear-gradient(135deg, #15803d, #22a05a);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+/* فیلتر «قابل پخش» در نوار فیلترها */
+.chip--playable {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+.chip--playable svg {
+  width: 13px;
+  height: 13px;
+}
+.chip--playable.is-active {
+  background: linear-gradient(135deg, #15803d, #22a05a);
+  border-color: transparent;
+  color: #fff;
+}

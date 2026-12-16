@@ -27,15 +27,22 @@
       "'": "&#39;",
     }[char]));
 
+  const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+  const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+
   const normalize = (value = "") =>
     String(value)
       .toLowerCase()
-      .replace(/ي/g, "ی")
+      .replace(/[يىئ]/g, "ی")
       .replace(/ك/g, "ک")
-      .replace(/[أإآ]/g, "ا")
+      .replace(/[ةۀ]/g, "ه")
+      .replace(/[أإآٱ]/g, "ا")
+      .replace(/ؤ/g, "و")
       .replace(/[\u064B-\u065F\u0670]/g, "")
-      .replace(/[\u200c\u200f\u200e]/g, " ")
-      .replace(/[.,،؛:()\-_/]/g, " ")
+      .replace(/[\u200c\u200f\u200e\u202a-\u202e]/g, " ")
+      .replace(/[۰-۹]/g, (d) => String(FA_DIGITS.indexOf(d)))
+      .replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)))
+      .replace(/[.,،؛:()\-_/!?؟«»"']/g, " ")
       .replace(/\s+/g, " ")
       .trim();
 
@@ -310,12 +317,15 @@
 
   function posterHTML(item) {
     const badge = `<span class="poster__rating">${ICONS.star}${faRating(item.rating)}</span>`;
+    const ready = isPlayable(item);
+    const status = `<span class="poster__status ${ready ? "poster__status--ready" : "poster__status--soon"}">${ready ? "قابل پخش" : "به‌زودی"}</span>`;
     const bottomStart = typeLabel(item);
     const bottomEnd = faYear(item.year);
 
     return `
       <div class="poster" style="--c1:${item.colors[0]};--c2:${item.colors[1]}">
         ${badge}
+        ${status}
         <div class="poster__scene" aria-hidden="true">${posterArtHTML(item)}${
           item.poster
             ? `<img class="poster__img" src="${esc(item.poster)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" />`
@@ -393,6 +403,16 @@
     return words.every((word) => haystack.includes(word));
   }
 
+  /* ---------- وضعیت پخش و پاک‌سازی فهرست‌های «بهترین» ---------- */
+  /* آثاری که سال انتشارشان از این به بعد است «آینده/منتشرنشده» حساب می‌شوند */
+  const UPCOMING_FROM = 2026;
+  const isUpcoming = (item) => Boolean(item && (item.upcoming || Number(item.year) >= UPCOMING_FROM));
+  const isRated = (item) => Number(item && item.rating) > 0 && Number(item && item.votes) > 0;
+  /* فقط آثار منتشرشده و امتیازدار وارد فهرست‌های «بهترین» می‌شوند */
+  const isBestPick = (item) => Boolean(item) && !isUpcoming(item) && isRated(item);
+  /* پخش فقط وقتی ممکن است که مگنت (تورنت) ثبت شده باشد */
+  const isPlayable = (item) => Boolean(item && String(item.magnet || "").trim());
+
   /* امتیاز وزنی: آثار پرمخاطب بالاتر از عنوان‌های کم‌رأی با امتیاز ۱۰ می‌نشینند */
   function weightedRating(item) {
     const rating = Number(item && item.rating) || 0;
@@ -436,26 +456,26 @@
   let heroTimer = null;
 
   function renderHome() {
-    let featured =
-      state.homeFeatured && state.homeFeatured.length
-        ? state.homeFeatured.slice()
-        : DATA.filter((item) => item.featured);
+    /* فقط آثار منتشرشده و امتیازدار؛ فیلم‌های آینده و بدون امتیاز در «بهترین‌ها» نمی‌آیند */
+    const picks = DATA.filter(isBestPick);
+    const curated = (state.homeFeatured || []).filter(isBestPick);
+    let featured = curated.length ? curated.slice() : DATA.filter((item) => item.featured && isBestPick(item));
     if (featured.length < 3) {
-      const strong = DATA.filter(
+      const strong = picks.filter(
         (item) => item.poster && Number(item.rating) >= 7.5 && Number(item.votes) >= 1500
       );
       const pool = strong.length
         ? strong
-        : DATA.filter((item) => item.poster && Number(item.rating) >= 7);
-      const picks = sortItems(pool, "rating").slice(0, 5);
-      featured = picks.length ? picks : DATA.slice(0, 3);
+        : picks.filter((item) => item.poster && Number(item.rating) >= 7);
+      const topPicks = sortItems(pool, "rating").slice(0, 5);
+      featured = topPicks.length ? topPicks : sortItems(picks, "rating").slice(0, 3);
     }
     const newestRail = state.homeNewest && state.homeNewest.movies.length
-      ? state.homeNewest.movies
-      : sortItems(DATA.filter((item) => item.type === "movie"), "newest");
+      ? state.homeNewest.movies.filter(isBestPick)
+      : sortItems(picks.filter((item) => item.type === "movie"), "newest");
     const newMovies = newestRail.slice(0, 8);
-    const topSeries = sortItems(DATA.filter((item) => item.type === "series"), "rating").slice(0, 8);
-    const top = sortItems(DATA.slice(), "rating").slice(0, 6);
+    const topSeries = sortItems(picks.filter((item) => item.type === "series"), "rating").slice(0, 8);
+    const top = sortItems(picks, "rating").slice(0, 6);
 
     const slides = featured
       .map(
@@ -507,7 +527,7 @@
       <h1 class="sr-only">openmovie — فیلم و سریال</h1>
 
       <div class="container hero-wrap">
-        <section class="hero" id="hero" aria-roledescription="اسلایدر" aria-label="پیشنهادهای ویژه">
+        <section class="hero" id="hero" aria-roledescription="اسلایدر" aria-label="پیشنهاد‌های ویژه">
           ${slides}
           <div class="hero__controls">
             <div class="hero__dots" role="group" aria-label="انتخاب اسلاید">${dots}</div>
@@ -576,7 +596,7 @@
             <span class="cta__icon">${ICONS.heartLine}</span>
             <div class="cta__text">
               <h3>لیست تماشای خودت را بساز</h3>
-              <p>آثار موردعلاقه‌ات را نشان کن تا همیشه دم دستت باشند.</p>
+              <p>آثار مورد علاقه‌ات را نشان کن تا همیشه دم دستت باشند.</p>
             </div>
             <a class="btn btn--primary" href="#/favorites">مشاهده لیست من</a>
           </div>
@@ -663,9 +683,11 @@
   const genre = params.get("genre") || "";
   const query = (params.get("q") || "").trim();
   const sort = params.get("sort") || "rating";
+  const playable = params.get("playable") === "1";
 
   let heading = "همه آثار";
   if (query) heading = `نتایج جستجو برای «${query}»`;
+  else if (playable) heading = "آثار قابل پخش";
   else if (genre && type === "movie") heading = `فیلم‌های ${genre}`;
   else if (genre && type === "series") heading = `سریال‌های ${genre}`;
   else if (genre) heading = `آثار ژانر ${genre}`;
@@ -674,9 +696,11 @@
 
   const subtitle = query
     ? "نتیجه‌ها بر اساس عنوان، بازیگر، کارگردان و ژانر مرتب شده‌اند."
-    : genre
-      ? "همه فیلم‌ها و سریال‌های این ژانر، یک‌جا."
-      : "کتابخانه کامل openmovie؛ برای پیدا کردن اثر موردنظر فیلترها را تغییر بده.";
+    : playable
+      ? "فقط آثاری که همین حالا منبع پخش (تورنت) دارند؛ بقیه به‌زودی اضافه می‌شوند."
+      : genre
+        ? "همه فیلم‌ها و سریال‌های این ژانر، یک‌جا."
+        : "کتابخانه کامل openmovie؛ برای پیدا کردن اثر موردنظر فیلترها را تغییر بده.";
 
   const genreList = genresForType(type);
   const genreChips = [
@@ -706,6 +730,9 @@
           <button class="${type === "movie" ? "is-active" : ""}" type="button" data-type="movie">فیلم</button>
           <button class="${type === "series" ? "is-active" : ""}" type="button" data-type="series">سریال</button>
         </div>
+        <button class="chip chip--playable ${playable ? "is-active" : ""}" type="button" data-playable-toggle aria-pressed="${playable}">
+          ${ICONS.play} قابل پخش
+        </button>
         <label class="sort">
           <span class="sr-only">مرتب‌سازی نتایج</span>
           <select id="sort-select">
@@ -732,10 +759,13 @@
       </div>
     </div>`;
 
-  state.browse = { type, genre, query, sort, items: [], total: 0, loading: false };
+  state.browse = { type, genre, query, sort, playable, items: [], total: 0, loading: false };
 
   $("#sort-select")?.addEventListener("change", (event) => {
     setBrowseParam("sort", event.target.value);
+  });
+  $("[data-playable-toggle]")?.addEventListener("click", () => {
+    setBrowseParam("playable", playable ? "" : "1");
   });
   $("[data-load-more]")?.addEventListener("click", () => {
     loadBrowsePage(false);
@@ -779,6 +809,7 @@ async function loadBrowsePage(reset) {
         genre: browse.genre,
         q: browse.query,
         sort: browse.sort,
+        playable: browse.playable ? "1" : "",
         limit: PAGE,
         offset,
       });
@@ -787,6 +818,7 @@ async function loadBrowsePage(reset) {
     } else {
       let all = DATA.slice();
       if (browse.type) all = all.filter((item) => item.type === browse.type);
+      if (browse.playable) all = all.filter(isPlayable);
       if (browse.genre) all = all.filter((item) => (item.genres || []).includes(browse.genre));
       if (browse.query) all = all.filter((item) => matches(item, browse.query));
       all = sortItems(all, browse.sort);
@@ -868,7 +900,7 @@ async function loadBrowsePage(reset) {
           <div class="empty" style="margin-top:26px">
             ${ICONS.heartLine}
             <h3>لیست تو خالی است</h3>
-            <p>هنوز چیزی نشان نکرده‌ای. میان فیلم‌ها، سریال‌ها، استریم‌ها و دموها بگرد و با زدن قلب، کارت موردعلاقه‌ات را اینجا ذخیره کن.</p>
+            <p>هنوز چیزی نشان نکرده‌ای. میان فیلم‌ها، سریال‌ها، استریم‌ها و دموها بگرد و با زدن قلب، کارت مورد علاقه‌ات را اینجا ذخیره کن.</p>
             <a class="btn btn--primary" href="#/browse">شروع کشف آثار</a>
           </div>`
         }
@@ -2424,7 +2456,7 @@ async function loadBrowsePage(reset) {
     );
 
     const pool = DATA.filter(
-      (entry) => entry.type === "movie" || entry.type === "series"
+      (entry) => (entry.type === "movie" || entry.type === "series") && isBestPick(entry)
     );
 
     let similar = pool.filter(
@@ -2539,6 +2571,7 @@ async function loadBrowsePage(reset) {
             <div class="detail-hero__pills">
               <span class="pill pill--line">${typeLabel(item)}</span>
               <span class="pill pill--line">${faYear(item.year)}</span>
+              <span class="pill pill--status ${isPlayable(item) ? "pill--ready" : "pill--soon"}">${isPlayable(item) ? "قابل پخش" : "به‌زودی"}</span>
               ${item.genres.map((genre) => `<a class="pill pill--line" href="#/browse?genre=${encodeURIComponent(genre)}">${esc(genre)}</a>`).join("")}
             </div>
 
@@ -2557,9 +2590,11 @@ async function loadBrowsePage(reset) {
               ${
                 canPlay
                   ? `<a class="btn btn--primary btn--lg" href="#/watch/${item.id}">${ICONS.play} تماشا</a>`
-                  : isAdmin()
-                    ? `<span class="btn btn--ghost btn--lg is-disabled" aria-disabled="true" title="برای این عنوان لینک پخش مستقیم ثبت نشده">${ICONS.play} پخش آنلاین ندارد</span>`
-                    : ""
+                  : item.magnet
+                    ? ""
+                    : isAdmin()
+                      ? `<span class="btn btn--ghost btn--lg is-disabled" aria-disabled="true" title="برای این عنوان لینک پخش مستقیم ثبت نشده">${ICONS.play} پخش آنلاین ندارد</span>`
+                      : `<span class="btn btn--ghost btn--lg is-disabled btn--soon" aria-disabled="true" title="این عنوان هنوز منبع پخش ندارد">${ICONS.clock} به‌زودی</span>`
               }
               ${item.magnet ? `<a class="btn btn--primary btn--lg" href="https://ahmadlycan72.github.io/openmovie-torrent/?magnet=${encodeURIComponent(item.magnet)}&title=${encodeURIComponent(item.original || item.title)}" target="_blank" rel="noopener">${ICONS.play} پخش آنلاین با تورنت</a>` : ""} <button class="btn btn--ghost btn--lg" type="button" data-trailer="${item.id}">${ICONS.play} تریلر</button>
               ${

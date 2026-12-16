@@ -30,6 +30,9 @@ const OUT_DIR = path.join(ROOT, "data", "catalog");
 const INDEX_CHUNK_SIZE = 250;
 const TITLE_CHUNK_SIZE = 100;
 const FALLBACK_COLORS = ["#334155", "#0a0f1a"];
+/* آثاری که سال انتشارشان این عدد یا بیشتر است «آینده/منتشرنشده» حساب می‌شوند
+   و از فهرست‌های «بهترین» کنار گذاشته می‌شوند. */
+const UPCOMING_FROM = 2026;
 const INDEX_COLUMNS = [
   "id",
   "type",
@@ -45,6 +48,7 @@ const INDEX_COLUMNS = [
   "magnet",
   "director",
   "cast",
+  "upcoming",
   "chunk",
 ];
 
@@ -55,6 +59,58 @@ function safeArray(text) {
   } catch (error) {
     return [];
   }
+}
+
+/* ---------- اصلاح نیم‌فاصله در متن‌های فارسی ---------- */
+const ZWNJ = "\u200c";
+const PERSIAN_WORD = "\\u0600-\\u06FF";
+const HALF_SPACE_COMPOUNDS = [
+  ["جا به جا", "جابه" + ZWNJ + "جا"],
+  ["به زودی", "به" + ZWNJ + "زودی"],
+  ["به عنوان", "به" + ZWNJ + "عنوان"],
+  ["به صورت", "به" + ZWNJ + "صورت"],
+  ["به طور", "به" + ZWNJ + "طور"],
+  ["به همراه", "به" + ZWNJ + "همراه"],
+  ["به دلیل", "به" + ZWNJ + "دلیل"],
+  ["به اندازه", "به" + ZWNJ + "اندازه"],
+  ["به راحتی", "به" + ZWNJ + "راحتی"],
+  ["به خوبی", "به" + ZWNJ + "خوبی"],
+  ["همه جا", "همه" + ZWNJ + "جا"],
+  ["این گونه", "این" + ZWNJ + "گونه"],
+  ["عامه پسند", "عامه" + ZWNJ + "پسند"],
+  ["پست فطرت", "پست" + ZWNJ + "فطرت"],
+];
+
+function fixPersian(text) {
+  if (!text || typeof text !== "string") return text;
+  let s = text.replace(/\u00a0/g, " ");
+
+  for (const [from, to] of HALF_SPACE_COMPOUNDS) {
+    s = s.split(from).join(to);
+  }
+
+  /* «ها» و «های» و… که با فاصله جدا نوشته شده‌اند: «قصه های» → «قصه‌های» */
+  s = s.replace(
+    new RegExp(`([${PERSIAN_WORD}]{3,})[ \\t]+(ها|های|هایی|هایم|هایت|هایش|هایمان|هایتان|هایشان)(?![${PERSIAN_WORD}])`, "g"),
+    (match, word, suffix) => word.replace(/\u200c/g, "") + ZWNJ + suffix
+  );
+
+  /* «تر» و «ترین» جدا: «بزرگ تر» → «بزرگ‌تر» */
+  s = s.replace(
+    new RegExp(`([${PERSIAN_WORD}]{3,})[ \\t]+(تر|ترین)(?![${PERSIAN_WORD}])`, "g"),
+    (match, word, suffix) => word.replace(/\u200c/g, "") + ZWNJ + suffix
+  );
+
+  /* پیشوند «می» و «نمی» با فاصله: «می شود» → «می‌شود» */
+  s = s.replace(
+    new RegExp(`(^|[\\s(«"'])(ن?می)[ \\t]+([${PERSIAN_WORD}])`, "g"),
+    (match, before, prefix, next) => before + prefix + ZWNJ + next
+  );
+
+  /* فاصلهٔ اضافه قبل از علائم و بین کلمات */
+  s = s.replace(/[ \t]+([،؛:!؟?])/g, "$1");
+  s = s.replace(/[ \t]{2,}/g, " ");
+  return s.trim();
 }
 
 function parseRow(row) {
@@ -87,6 +143,14 @@ function parseRow(row) {
   if (!out.director) out.director = "";
   if (!out.poster) out.poster = "";
   if (out.magnet != null && String(out.magnet).trim() === "") delete out.magnet;
+
+  /* متن‌های فارسی با نیم‌فاصلهٔ درست */
+  out.title = fixPersian(out.title);
+  out.original = fixPersian(out.original);
+  out.synopsis = fixPersian(out.synopsis);
+  out.director = fixPersian(out.director);
+  if (Array.isArray(out.genres)) out.genres = out.genres.map((g) => fixPersian(String(g)));
+  if (Array.isArray(out.cast)) out.cast = out.cast.map((c) => fixPersian(String(c)));
   return out;
 }
 
@@ -106,6 +170,7 @@ function toIndexRow(item, chunk) {
     item.magnet || "",
     item.director || "",
     item.cast || [],
+    Number(item.year) >= UPCOMING_FROM ? 1 : 0,
     chunk,
   ];
 }
@@ -132,17 +197,27 @@ function sortItems(items, mode) {
   return copy;
 }
 
+/* عنوان‌های «آینده» یا «بدون امتیاز» نباید در فهرست‌های بهترین‌ها بیایند */
+function isBestEligible(item) {
+  if (!item) return false;
+  if (Number(item.year) >= UPCOMING_FROM) return false;
+  if (!(Number(item.rating) > 0)) return false;
+  if (!(Number(item.votes) > 0)) return false;
+  return true;
+}
+
 function pickHomeFeatured(items) {
-  let featured = items.filter((item) => item.featured);
+  const pool = items.filter(isBestEligible);
+  let featured = pool.filter((item) => item.featured);
   if (featured.length < 3) {
-    const strong = items.filter(
+    const strong = pool.filter(
       (item) => item.poster && Number(item.rating) >= 7.5 && Number(item.votes) >= 1500
     );
-    const pool = strong.length
+    const fallback = strong.length
       ? strong
-      : items.filter((item) => item.poster && Number(item.rating) >= 7);
-    const picks = sortItems(pool, "rating").slice(0, 5);
-    featured = picks.length ? picks : items.slice(0, 3);
+      : pool.filter((item) => item.poster && Number(item.rating) >= 7);
+    const picks = sortItems(fallback, "rating").slice(0, 5);
+    featured = picks.length ? picks : sortItems(pool, "rating").slice(0, 3);
   }
   return featured.slice(0, 6);
 }

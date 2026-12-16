@@ -57,17 +57,83 @@
   }
 
   /* ---------- نرمال‌سازی متن برای جستجو (هم‌سان با app.js) ---------- */
+  const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+  const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+
   function normalize(value = "") {
     return String(value)
       .toLowerCase()
-      .replace(/ي/g, "ی")
+      .replace(/[يىئ]/g, "ی")
       .replace(/ك/g, "ک")
-      .replace(/[أإآ]/g, "ا")
+      .replace(/[ةۀ]/g, "ه")
+      .replace(/[أإآٱ]/g, "ا")
+      .replace(/ؤ/g, "و")
       .replace(/[\u064B-\u065F\u0670]/g, "")
-      .replace(/[\u200c\u200f\u200e]/g, " ")
-      .replace(/[.,،؛:()\-_/]/g, " ")
+      .replace(/[\u200c\u200f\u200e\u202a-\u202e]/g, " ")
+      .replace(/[۰-۹]/g, (d) => String(FA_DIGITS.indexOf(d)))
+      .replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)))
+      .replace(/[.,،؛:()\-_/!?؟«»"']/g, " ")
       .replace(/\s+/g, " ")
       .trim();
+  }
+
+  /* ---------- تحمل غلط تایپی: فاصلهٔ ویرایشی (Levenshtein) با قطع زودهنگام ---------- */
+  function editDistance(a, b, max) {
+    const la = a.length;
+    const lb = b.length;
+    if (Math.abs(la - lb) > max) return max + 1;
+    let prev = new Array(lb + 1);
+    let curr = new Array(lb + 1);
+    for (let j = 0; j <= lb; j += 1) prev[j] = j;
+    for (let i = 1; i <= la; i += 1) {
+      curr[0] = i;
+      let rowMin = curr[0];
+      const ca = a.charCodeAt(i - 1);
+      for (let j = 1; j <= lb; j += 1) {
+        const cost = ca === b.charCodeAt(j - 1) ? 0 : 1;
+        const v = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+        curr[j] = v;
+        if (v < rowMin) rowMin = v;
+      }
+      if (rowMin > max) return max + 1;
+      const swap = prev;
+      prev = curr;
+      curr = swap;
+    }
+    return prev[lb];
+  }
+
+  function maxEditsFor(word) {
+    if (word.length >= 7) return 2;
+    if (word.length >= 4) return 1;
+    return 0;
+  }
+
+  function fuzzyTokenMatch(word, tokens) {
+    const max = maxEditsFor(word);
+    let best = max + 1;
+    for (let i = 0; i < tokens.length; i += 1) {
+      const token = tokens[i];
+      if (token === word || token.startsWith(word)) return 0;
+      if (max > 0) {
+        if (Math.abs(token.length - word.length) > max) continue;
+        const d = editDistance(word, token, max);
+        if (d < best) best = d;
+      }
+    }
+    return best <= max ? best : -1;
+  }
+
+  function tokensOf(item) {
+    if (!item._tokens) {
+      Object.defineProperty(item, "_tokens", {
+        value: haystackOf(item).split(" ").filter(Boolean),
+        enumerable: false,
+        configurable: true,
+        writable: true,
+      });
+    }
+    return item._tokens;
   }
 
   function weightedRating(item) {
@@ -114,7 +180,8 @@
       magnet: row[11] || "",
       director: row[12] || "",
       cast: Array.isArray(row[13]) ? row[13] : [],
-      _chunk: chunkIndex != null ? chunkIndex : Number(row[14]),
+      upcoming: Boolean(row[14]),
+      _chunk: chunkIndex != null ? chunkIndex : Number(row[15]),
     };
   }
 
@@ -305,13 +372,25 @@
       const genre = String(params.genre);
       list = list.filter((item) => (item.genres || []).includes(genre));
     }
+    if (params.playable) {
+      list = list.filter((item) => Boolean(item.magnet));
+    }
     if (params.q) {
       const words = normalize(params.q).split(" ").filter(Boolean);
       if (words.length) {
-        list = list.filter((item) => {
+        /* ۱) تطبیق دقیق (زیررشته در همهٔ کلمات) */
+        let matched = list.filter((item) => {
           const hay = haystackOf(item);
           return words.every((word) => hay.includes(word));
         });
+        /* ۲) اگر چیزی پیدا نشد، با تحمل غلط تایپی امتحان کن */
+        if (!matched.length) {
+          matched = list.filter((item) => {
+            const tokens = tokensOf(item);
+            return words.every((word) => fuzzyTokenMatch(word, tokens) >= 0);
+          });
+        }
+        list = matched;
       }
     }
 
