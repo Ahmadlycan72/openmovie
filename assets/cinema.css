@@ -588,3 +588,119 @@
     width: 100%;
   }
 }
+
+
+/* ============================================================
+   هیروی شیشه‌ای «پیشنهاد ویژه openmovie»
+   کارت نیمه‌شفاف با بلور ملایم تا عکس پس‌زمینهٔ سایت پشتش
+   کاملاً دیده شود.
+   ============================================================ */
+.hero {
+  background: rgba(10, 13, 20, 0.1);
+  -webkit-backdrop-filter: blur(7px) saturate(1.35) brightness(1.28);
+  backdrop-filter: blur(7px) saturate(1.35) brightness(1.28);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 30px 70px -34px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 1px rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* لایه‌های تیرهٔ قبلی حذف می‌شوند تا شیشه شفاف بماند */
+.hero__slide::before,
+.hero::after {
+  display: none !important;
+}
+
+.hero__slide {
+  background:
+    radial-gradient(115% 135% at 82% 0%, color-mix(in srgb, var(--c1) 20%, transparent), transparent 62%),
+    radial-gradient(85% 115% at 4% 100%, color-mix(in srgb, var(--c2) 16%, transparent), transparent 60%),
+    linear-gradient(135deg, rgba(10, 13, 20, 0.06), rgba(10, 13, 20, 0.16));
+  border-radius: inherit;
+}
+
+/* خط نوری باریک بالای شیشه */
+.hero .hero__inner::before {
+  content: "";
+  position: absolute;
+  inset-inline: 8%;
+  top: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  pointer-events: none;
+}
+
+/* خوانایی متن روی شیشه */
+.hero__info {
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+}
+
+.hero__title {
+  filter: drop-shadow(0 6px 26px rgba(0, 0, 0, 0.55));
+}
+
+.hero__desc {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.hero__original {
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.hero__meta {
+  color: rgba(243, 234, 223, 0.94);
+}
+
+.hero__meta .sep {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.hero__eyebrow {
+  background: rgba(20, 16, 22, 0.34);
+  border-color: rgba(255, 140, 150, 0.5);
+  color: #ffd0d6;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* پس‌زمینهٔ پشت شیشه در موبایل هم دیده شود */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hero {
+    background: rgba(10, 13, 20, 0.55);
+  }
+}
+
+/* ---------- شیشه در تم روشن ---------- */
+[data-theme="light"] .hero {
+  background: rgba(255, 250, 242, 0.28);
+  -webkit-backdrop-filter: blur(9px) saturate(1.15) brightness(1.04);
+  backdrop-filter: blur(9px) saturate(1.15) brightness(1.04);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    0 26px 60px -30px rgba(72, 58, 40, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+}
+
+[data-theme="light"] .hero__slide {
+  background:
+    radial-gradient(115% 135% at 82% 0%, color-mix(in srgb, var(--c1) 22%, transparent), transparent 62%),
+    radial-gradient(85% 115% at 4% 100%, color-mix(in srgb, var(--c2) 16%, transparent), transparent 60%),
+    linear-gradient(135deg, rgba(255, 250, 242, 0.26), rgba(240, 231, 216, 0.32));
+}
+
+[data-theme="light"] .hero__info {
+  text-shadow: none;
+}
+
+[data-theme="light"] .hero__title {
+  filter: drop-shadow(0 4px 18px rgba(255, 255, 255, 0.35));
+}
+
+[data-theme="light"] .hero .hero__inner::before {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+}
