@@ -1121,7 +1121,7 @@ async function loadBrowsePage(reset) {
   );
 
   const APP_INSTALL_GUIDE =
-    "بعد از دانلود، فایل را باز کنید؛ اگر گوشی اجازه نصب از مرورگر خواست، اجازه بدهید.";
+    "بعد از دانلود، فایل را باز کنید؛ اگر گوشی اجازه نصب از مرورگر خواست، اجازه بدهید. اگر پیام Google Play Protect با عنوان «App blocked to protect your device» آمد، روی «Install anyway / نصب در هر صورت» بزنید؛ دکمه OK را نزنید، چون نصب لغو می‌شود. این هشدار معمولاً برای اپ‌های خارج از Google Play و توسعه‌دهنده‌ای است که گوگل هنوز نمی‌شناسد.";
 
   const APP_DL_ICON =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9.5h10a1 1 0 0 1 1 1V17a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-6.5a1 1 0 0 1 1-1z"/><path d="M8.5 6.2 7.2 4.3M15.5 6.2l1.3-1.9"/><path d="M8.7 9.5a3.3 3.3 0 0 1 6.6 0"/><path d="M4 12.5v4M20 12.5v4"/><path d="M9.5 19v2.2M14.5 19v2.2"/></svg>';
