@@ -706,7 +706,8 @@
 }
 
 /* ---------- golden cinema ticket ---------- */
-body:has(.promo-sticker){padding-bottom:158px;scroll-padding-bottom:158px}
+body:has(.promo-sticker){scroll-padding-bottom:190px}
+body:has(.promo-sticker) .footer{padding-bottom:calc(26px + 164px)}
 .promo-sticker{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));z-index:9000;width:min(356px,calc(100vw - 36px));transform:rotate(-2deg);transition:transform .35s cubic-bezier(.2,1.2,.3,1);filter:drop-shadow(0 22px 30px rgba(0,0,0,.48)) drop-shadow(0 0 18px rgba(245,197,66,.22))}
 .promo-sticker:hover{transform:rotate(-.7deg) translateY(-4px) scale(1.012)}
 .promo-sticker__link{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 72px;min-height:112px;overflow:hidden;border-radius:18px;color:#2b1800;text-decoration:none;background:
@@ -740,17 +741,18 @@ body:has(.promo-sticker){padding-bottom:158px;scroll-padding-bottom:158px}
 @keyframes promo-in{from{opacity:0;transform:translateY(28px) rotate(-6deg) scale(.92)}to{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
 @keyframes promo-shine{0%,58%{transform:translateX(-135%) rotate(2deg)}86%,100%{transform:translateX(135%) rotate(2deg)}}
 @media (max-width:640px){
- body:has(.promo-sticker){padding-bottom:132px;scroll-padding-bottom:132px}
- .promo-sticker{left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));width:min(322px,calc(100vw - 24px));transform:rotate(-1.4deg)}
- .promo-sticker__link{grid-template-columns:minmax(0,1fr) 62px;min-height:96px;border-radius:16px;-webkit-mask:radial-gradient(circle 9px at calc(100% - 62px) 0,transparent 98%,#000 100%),radial-gradient(circle 9px at calc(100% - 62px) 100%,transparent 98%,#000 100%);-webkit-mask-composite:source-in;mask:radial-gradient(circle 9px at calc(100% - 62px) 0,transparent 98%,#000 100%),radial-gradient(circle 9px at calc(100% - 62px) 100%,transparent 98%,#000 100%);mask-composite:intersect}
- .promo-sticker__main{padding:12px 14px 11px 9px;gap:3px}
- .promo-sticker__kicker{font-size:.62rem}
- .promo-sticker__text{font-size:.9rem;line-height:1.6}
+ body:has(.promo-sticker){scroll-padding-bottom:164px}
+ body:has(.promo-sticker) .footer{padding-bottom:calc(26px + 142px)}
+ .promo-sticker{left:max(10px,env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));width:min(284px,calc(100vw - 20px));transform:rotate(-1.4deg)}
+ .promo-sticker__link{grid-template-columns:minmax(0,1fr) 56px;min-height:84px;border-radius:16px;-webkit-mask:radial-gradient(circle 9px at calc(100% - 56px) 0,transparent 98%,#000 100%),radial-gradient(circle 9px at calc(100% - 56px) 100%,transparent 98%,#000 100%);-webkit-mask-composite:source-in;mask:radial-gradient(circle 9px at calc(100% - 56px) 0,transparent 98%,#000 100%),radial-gradient(circle 9px at calc(100% - 56px) 100%,transparent 98%,#000 100%);mask-composite:intersect}
+ .promo-sticker__main{padding:10px 12px 9px 8px;gap:2px}
+ .promo-sticker__kicker{font-size:.58rem}
+ .promo-sticker__text{font-size:.82rem;line-height:1.5}
  .promo-sticker__demo{font-size:.62rem;padding-inline:8px}
- .promo-sticker__stub{padding:10px 6px 9px}
- .promo-sticker__star{font-size:1.05rem}
- .promo-sticker__admit{font-size:.6rem}
- .promo-sticker__barcode{width:36px;height:21px}
+ .promo-sticker__stub{padding:7px 5px 6px;gap:1px}
+ .promo-sticker__star{font-size:.92rem}
+ .promo-sticker__admit{font-size:.56rem}
+ .promo-sticker__barcode{width:34px;height:16px}
  .promo-sticker__number{font-size:.52rem}
  .promo-sticker__close{top:-9px;left:-7px;width:28px;height:28px}
 }
