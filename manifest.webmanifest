@@ -15,7 +15,13 @@
     "entertainment",
     "video"
   ],
-  "icons": [{ "src": "assets/logo.webp", "sizes": "any", "type": "image/webp", "purpose": "any" },
+  "icons": [
+    {
+      "src": "assets/logo.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any"
+    },
     {
       "src": "assets/icon.svg",
       "sizes": "any",
@@ -46,5 +52,10 @@
       "name": "پروفایل",
       "url": "./index.html#/profile"
     }
-  ]
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "prefer_related_applications": false
 }

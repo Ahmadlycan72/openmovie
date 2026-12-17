@@ -3,10 +3,11 @@
    پوستهٔ سایت را کش می‌کند تا اجرای دوباره سریع و آفلاین‌پذیر باشد.
    ============================================================ */
 
-const CACHE = "openmovie-v21";
+const CACHE = "openmovie-v22";
 const SHELL = [
   "./index.html",
   "./assets/styles.css",
+  "./assets/clay.css",
   "./assets/data.js",
   "./assets/config.js",
   "./assets/catalog.js",
@@ -15,6 +16,8 @@ const SHELL = [
   "./assets/light.css",
   "./assets/cinema.css",
   "./assets/app.js",
+  "./assets/logo.webp",
+  "./assets/wordmark.webp",
   "./assets/icon.svg",
   "./assets/icon-maskable.svg",
   "./manifest.webmanifest",

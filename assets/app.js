@@ -1141,43 +1141,135 @@ async function loadBrowsePage(reset) {
     }
   }
 
+  function isIOSDevice() {
+    try {
+      const ua = navigator.userAgent || "";
+      return /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    } catch (error) {
+      return false;
+    }
+  }
+
+  let deferredPwaPrompt = null;
+  let pwaInstalled = false;
+
+  function isPwaStandalone() {
+    try {
+      return Boolean(
+        pwaInstalled ||
+          (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+          navigator.standalone === true
+      );
+    } catch (error) {
+      return pwaInstalled;
+    }
+  }
+
+  function pwaGuideText() {
+    if (isPwaStandalone()) return "نسخهٔ وب روی این دستگاه نصب شده و از آیکن OpenMovie باز می‌شود.";
+    if (deferredPwaPrompt) return "مرورگر آمادهٔ نصب است؛ روی «نصب نسخهٔ وب» بزن و نصب را تأیید کن. این روش فایل APK ندارد و هشدار Play Protect نمی‌آورد.";
+    if (isIOSDevice()) return "در Safari روی دکمهٔ اشتراک‌گذاری بزن، «Add to Home Screen / افزودن به صفحهٔ اصلی» را انتخاب کن و بعد Add را بزن. این روش فایل APK ندارد و هشدار Play Protect نمی‌آورد.";
+    if (isAndroidDevice()) return "اگر پنجرهٔ نصب خودکار نیامد، از منوی سه‌نقطهٔ مرورگر «Install app / نصب برنامه» یا «Add to Home screen / افزودن به صفحهٔ اصلی» را انتخاب کن. این روش فایل APK ندارد و هشدار Play Protect نمی‌آورد.";
+    return "اگر پنجرهٔ نصب خودکار نیامد، در نوار نشانی مرورگر روی آیکن نصب بزن یا از منوی مرورگر «Install OpenMovie / نصب OpenMovie» را انتخاب کن. این روش فایل APK ندارد و هشدار Play Protect نمی‌آورد.";
+  }
+
+  function refreshPwaInstallUI() {
+    const installed = isPwaStandalone();
+    $$("[data-pwa-install]").forEach((button) => {
+      button.disabled = installed;
+      button.classList.toggle("is-installed", installed);
+      const label = button.querySelector("[data-pwa-label]");
+      if (label) label.textContent = installed ? "نسخهٔ وب نصب شده" : "نصب نسخهٔ وب (PWA)";
+    });
+    $$("[data-pwa-guide]").forEach((guide) => {
+      guide.textContent = pwaGuideText();
+    });
+  }
+
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredPwaPrompt = event;
+    refreshPwaInstallUI();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredPwaPrompt = null;
+    pwaInstalled = true;
+    refreshPwaInstallUI();
+    showToast("نسخهٔ وب OpenMovie نصب شد");
+  });
+
+  document.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-pwa-install]");
+    if (!button || button.disabled) return;
+    event.preventDefault();
+    if (!deferredPwaPrompt) {
+      refreshPwaInstallUI();
+      const guide = button.closest(".app-dl")?.querySelector("[data-pwa-guide]");
+      if (guide) {
+        guide.classList.add("is-highlighted");
+        guide.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        window.setTimeout(() => guide.classList.remove("is-highlighted"), 1800);
+      }
+      showToast("راهنمای نصب نسخهٔ وب زیر دکمه آمده است");
+      return;
+    }
+    const promptEvent = deferredPwaPrompt;
+    deferredPwaPrompt = null;
+    button.disabled = true;
+    try {
+      await promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice && choice.outcome === "accepted") {
+        pwaInstalled = true;
+        showToast("نصب نسخهٔ وب شروع شد");
+      }
+    } catch (error) {
+      /* اگر مرورگر پنجره را باز نکرد، راهنمای دستی نمایش داده می‌شود */
+    } finally {
+      refreshPwaInstallUI();
+    }
+  });
+
   function appDownloadHTML(variant = "page") {
     const release = APP_RELEASE;
     const version = appFaDigits(release.versionName);
     const size = esc(release.sizeLabel || "");
     const android = isAndroidDevice();
+    const installed = isPwaStandalone();
     const isFooter = variant === "footer";
     const classes = ["app-dl", isFooter ? "app-dl--footer" : "app-dl--page"];
     if (!android) classes.push("app-dl--other");
 
-    if (!android) {
-      return `
-        <section class="${classes.join(" ")}" aria-label="نسخهٔ اندروید">
-          <div class="app-dl__head">
-            <span class="app-dl__icon app-dl__icon--other" aria-hidden="true">${APP_DL_ICON}</span>
-            <div class="app-dl__info">
-              <h3 class="app-dl__title">نسخهٔ اندروید</h3>
-              <p class="app-dl__meta">اپ OpenMovie مخصوص گوشی‌های اندروید است. برای دانلود نسخهٔ ${version}، صفحه را روی گوشی اندروید باز کن.</p>
-            </div>
-          </div>
-        </section>`;
-    }
-
     return `
-      <section class="${classes.join(" ")}" aria-label="دانلود اپ اندروید">
+      <section class="${classes.join(" ")}" aria-label="نصب OpenMovie">
         <div class="app-dl__head">
           <span class="app-dl__icon" aria-hidden="true">${APP_DL_ICON}</span>
           <div class="app-dl__info">
-            <h3 class="app-dl__title">دانلود اپ اندروید</h3>
+            <h3 class="app-dl__title">نصب OpenMovie</h3>
             <p class="app-dl__meta">
-              <span>نسخهٔ <strong>${version}</strong></span>
-              ${size ? `<span>حجم <strong>${size}</strong></span>` : ""}
-              <span>اندروید ۷ به بالا</span>
+              <span>نسخهٔ وب برای همهٔ دستگاه‌ها</span>
+              <span>APK نسخهٔ <strong>${version}</strong>${size ? `، حجم <strong>${size}</strong>` : ""}، اندروید ۷ به بالا</span>
             </p>
           </div>
-          <a class="app-dl__btn" href="${esc(release.apkUrl)}" download rel="noopener noreferrer">${APP_DOWNLOAD_ICON}<span>دانلود APK</span></a>
         </div>
-        <p class="app-dl__guide"><strong>راهنمای نصب:</strong> ${esc(APP_INSTALL_GUIDE)}</p>
+        <div class="app-dl__actions">
+          <button class="app-dl__btn app-dl__btn--pwa ${installed ? "is-installed" : ""}" type="button" data-pwa-install ${installed ? "disabled" : ""}>
+            ${APP_DOWNLOAD_ICON}<span data-pwa-label>${installed ? "نسخهٔ وب نصب شده" : "نصب نسخهٔ وب (PWA)"}</span>
+            <small>پیشنهادی؛ بدون هشدار Play Protect</small>
+          </button>
+          ${
+            android
+              ? `<a class="app-dl__btn app-dl__btn--apk" href="${esc(release.apkUrl)}" download rel="noopener noreferrer">${APP_DOWNLOAD_ICON}<span>دانلود APK اندروید</span><small>نصب مستقیم فایل اپ</small></a>`
+              : `<span class="app-dl__btn app-dl__btn--apk is-disabled" aria-disabled="true">${APP_DL_ICON}<span>APK فقط برای اندروید</span><small>برای دانلود، صفحه را روی گوشی اندروید باز کن</small></span>`
+          }
+        </div>
+        <p class="app-dl__guide app-dl__guide--pwa" data-pwa-guide>${esc(pwaGuideText())}</p>
+        ${
+          android
+            ? `<p class="app-dl__guide"><strong>راهنمای نصب APK:</strong> ${esc(APP_INSTALL_GUIDE)}</p>`
+            : ""
+        }
       </section>`;
   }
 
@@ -1194,8 +1286,8 @@ async function loadBrowsePage(reset) {
     const user = state.user;
 
     setMeta({
-      title: "خرید اشتراک",
-      description: "برای پخش یا دانلود فیلم باید اشتراک تهیه کنید.",
+      title: "اشتراک نمایشی",
+      description: "اشتراک، دعوت و پرداخت OpenMovie فعلاً نمایشی‌اند و پرداخت واقعی فعال نیست.",
       path: "/subscribe",
     });
 
@@ -1218,11 +1310,12 @@ async function loadBrowsePage(reset) {
         <div class="container subscribe-page">
           <section class="subscribe-card subscribe-card--active">
             <span class="subscribe-card__icon subscribe-card__icon--ok" aria-hidden="true">${ICONS.check}</span>
-            <h1>اشتراک شما فعال است</h1>
+            <h1>اشتراک نمایشی شما فعال است</h1>
+            <p class="subscribe-demo" role="note"><strong>نسخهٔ نمایشی:</strong> اشتراک، دعوت و پرداخت فعلاً نمایشی‌اند و پرداخت واقعی فعال نیست. قیمت‌ها و مدل دعوت، برنامهٔ آینده‌اند و هنوز خرید یا دعوت واقعی ثبت نمی‌شود.</p>
             <p class="subscribe-lead">
-              ${planInfo ? `${esc(planInfo.name)} (${esc(planInfo.priceLabel)}) فعال است.` : "اشتراک شما فعال است."}
+              ${planInfo ? `${esc(planInfo.name)} (${esc(planInfo.priceLabel)}) به‌صورت نمایشی فعال است.` : "اشتراک به‌صورت نمایشی فعال است."}
               ${untilLabel ? `اعتبار تا <strong>${esc(untilLabel)}</strong>.` : ""}
-              حالا می‌توانی فیلم‌ها را پخش یا دانلود کنی.
+              این فعال‌سازی آزمایشی است؛ پرداخت واقعی انجام نشده و دعوت‌ها نیز فعلاً به‌صورت واقعی ثبت یا محاسبه نمی‌شوند.
             </p>
             <div class="subscribe-actions">
               ${next ? `<a class="btn btn--primary btn--lg" href="${esc(next)}">${ICONS.play} بازگشت و تماشا</a>` : ""}
@@ -1252,7 +1345,7 @@ async function loadBrowsePage(reset) {
       ? `<span class="subscribe-auth__who">وارد شده‌ای به‌عنوان <strong>${esc(user.name)}</strong></span>
          <a class="btn btn--ghost" href="#/profile">${ICONS.user} پروفایل</a>
          <button class="btn btn--ghost" type="button" data-logout>${ICONS.logout} خروج از حساب</button>`
-      : `<span class="subscribe-auth__who">برای خرید اشتراک وارد شو یا حساب بساز</span>
+      : `<span class="subscribe-auth__who">برای فعال‌سازی نمایشی وارد شو یا حساب بساز</span>
          <a class="btn btn--ghost" href="#/login?next=${backToSubscribe}" data-sub-login>${ICONS.user} ورود</a>
          <a class="btn btn--primary" href="#/signup?next=${backToSubscribe}" data-sub-signup>ثبت‌نام</a>`;
 
@@ -1260,9 +1353,10 @@ async function loadBrowsePage(reset) {
       <div class="container subscribe-page">
         <section class="subscribe-card">
           <span class="subscribe-card__icon" aria-hidden="true">${LOCK_ICON}</span>
-          <h1>برای پخش یا دانلود فیلم باید اشتراک تهیه کنید</h1>
+          <h1>اشتراک OpenMovie فعلاً نمایشی است</h1>
+          <p class="subscribe-demo" role="note"><strong>نسخهٔ نمایشی:</strong> اشتراک، دعوت و پرداخت فعلاً نمایشی‌اند و پرداخت واقعی فعال نیست. قیمت‌ها و مدل دعوت، برنامهٔ آینده‌اند و هنوز خرید یا دعوت واقعی ثبت نمی‌شود.</p>
           <p class="subscribe-lead">
-            گشتن در کتابخانه، دیدن صفحهٔ فیلم‌ها و لیست تماشا آزاد است؛ برای تماشا و دانلود، یکی از اشتراک‌های زیر را انتخاب کن.
+            گشتن در کتابخانه، دیدن صفحهٔ فیلم‌ها و لیست تماشا آزاد است. پلن‌های زیر قیمت و مدل آینده را نشان می‌دهند؛ فعال‌سازی فعلی فقط آزمایشی و بدون پرداخت واقعی است.
           </p>
 
           <div class="plans" role="radiogroup" aria-label="انتخاب اشتراک">
@@ -1270,8 +1364,8 @@ async function loadBrowsePage(reset) {
           </div>
 
           <div class="subscribe-buy-row">
-            <button class="btn btn--primary btn--lg subscribe-buy" type="button" data-subscribe-buy>خرید اشتراک</button>
-            <span class="subscribe-buy-note">فعال‌سازی فوری پس از خرید</span>
+            <button class="btn btn--primary btn--lg subscribe-buy" type="button" data-subscribe-buy>فعال‌سازی نمایشی اشتراک</button>
+            <span class="subscribe-buy-note">بدون پرداخت واقعی؛ فقط برای آزمایش</span>
           </div>
           <p class="subscribe-msg" data-sub-msg role="alert" hidden></p>
 
@@ -1281,8 +1375,8 @@ async function loadBrowsePage(reset) {
           <p class="subscribe-note">
             ${
               API && API.mode === "remote"
-                ? "خرید اشتراک از طریق حساب کاربری شما در سرور ثبت می‌شود."
-                : "نسخهٔ نمایشی: با زدن «خرید اشتراک» اشتراک به‌صورت آزمایشی و بدون پرداخت واقعی فعال می‌شود."
+                ? "پرداخت واقعی هنوز فعال نیست؛ این بخش فعلاً نمایشی است."
+                : "نسخهٔ نمایشی: با زدن «فعال‌سازی نمایشی اشتراک» اشتراک به‌صورت آزمایشی و بدون پرداخت واقعی فعال می‌شود. دعوت ۲ نفر برای ۱ ماه رایگان نیز مدل آینده است و فعلاً دعوت واقعی ثبت یا محاسبه نمی‌شود."
             }
           </p>
         </section>
@@ -1314,7 +1408,7 @@ async function loadBrowsePage(reset) {
     }
 
     if (!state.user) {
-      showToast("برای خرید اشتراک ابتدا وارد شو یا حساب بساز");
+      showToast("برای فعال‌سازی نمایشی ابتدا وارد شو یا حساب بساز");
       const back = location.hash || "#/subscribe";
       location.hash = `#/signup?next=${encodeURIComponent(back)}`;
       return;
@@ -1326,12 +1420,12 @@ async function loadBrowsePage(reset) {
     try {
       const result = await API.subscribe(subscribePlan);
       if (result && result.user) await applySession(result.user);
-      showToast("اشتراک فعال شد؛ حالا می‌توانی فیلم ببینی");
+      showToast("اشتراک نمایشی فعال شد؛ پرداخت واقعی انجام نشده است");
       router();
     } catch (error) {
       if (msg) {
         msg.hidden = false;
-        msg.textContent = error.message || "خرید اشتراک انجام نشد؛ دوباره تلاش کن.";
+        msg.textContent = error.message || "فعال‌سازی نمایشی انجام نشد؛ دوباره تلاش کن.";
       }
       buyBtn.disabled = false;
       buyBtn.textContent = original;

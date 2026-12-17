@@ -758,3 +758,25 @@
   .app-dl__btn{flex:1 1 100%;padding:12px 18px}
   .app-dl__guide{font-size:.77rem}
 }
+
+
+/* ---------- نصب PWA کنار APK و هشدار نمایشی اشتراک ---------- */
+.subscribe-demo{max-width:58ch;margin:16px auto 0;padding:13px 16px;border-radius:16px;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);background:var(--accent-soft);color:var(--text);font-size:.84rem;font-weight:700;line-height:2;text-align:center}
+.subscribe-demo strong{font-weight:900}
+.app-dl__actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.app-dl__btn{border:0;cursor:pointer;font-family:inherit;text-align:center}
+.app-dl__btn small{display:block;width:100%;font-size:.68rem;font-weight:700;line-height:1.7;opacity:.78}
+.app-dl__btn--pwa{flex-wrap:wrap;background:linear-gradient(145deg,var(--accent-2),var(--accent));outline:2px solid color-mix(in srgb,var(--accent-2) 65%,transparent);outline-offset:2px}
+.app-dl__btn--apk{background:var(--surface-2);color:var(--text);border:1px solid var(--border-strong);box-shadow:var(--clay-in)}
+.app-dl__btn.is-disabled{cursor:not-allowed;opacity:.72;box-shadow:none}
+.app-dl__btn.is-installed{cursor:default;filter:saturate(.65)}
+.app-dl__btn:disabled{opacity:.78;transform:none}
+.app-dl__guide--pwa{border-top:0;padding:12px 14px;border-radius:14px;background:var(--surface-2);transition:box-shadow .25s ease,background .25s ease}
+.app-dl__guide--pwa.is-highlighted{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 55%,transparent)}
+[data-theme="light"] .app-dl__btn--apk{color:var(--text)}
+[data-theme="light"] .subscribe-demo{background:color-mix(in srgb,var(--accent) 12%,white)}
+@media (max-width:640px){
+  .app-dl__actions{grid-template-columns:1fr}
+  .app-dl__btn{flex:none;width:100%}
+  .subscribe-demo{font-size:.8rem;padding:12px 13px}
+}
